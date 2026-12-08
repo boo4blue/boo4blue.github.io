@@ -1,0 +1,21 @@
+name: APK Factory workflow lint
+
+on:
+  push:
+    paths:
+      - ".github/workflows/apk-factory.yml"
+      - ".github/workflows/apk-factory-lint.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lint GitHub Actions workflows
+        uses: raven-actions/actionlint@v2
