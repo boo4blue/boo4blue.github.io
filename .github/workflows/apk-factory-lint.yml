@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/apk-factory.yml"
       - ".github/workflows/apk-factory-lint.yml"
+      - "cloud-pc/apk-factory/scripts/**"
 
 permissions:
   contents: read
@@ -19,3 +20,5 @@ jobs:
           persist-credentials: false
       - name: Lint GitHub Actions workflows
         uses: raven-actions/actionlint@v2
+      - name: Test APK Factory helper scripts
+        run: bash cloud-pc/apk-factory/scripts/test-helpers.sh
