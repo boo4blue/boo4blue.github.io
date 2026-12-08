@@ -198,19 +198,19 @@ function render(){
  $("birthTitle").textContent=p.name+" was born into the "+game.familyName+" family";$("birthDesc").textContent="A "+game.wealth+" household in "+game.city+". Every month changes your story.";
  $("monthBtn").textContent="Grow one month →";$("monthBtn").disabled=p.ageMonths>=720;
  $("journal").innerHTML=game.journal.map(j=>'<div class="log-item"><b>Day '+j.day+':</b> '+escapeHtml(j.text)+'</div>').join("");
- $("sceneTitle").textContent=view==="home"?"Your family home":game.city+" neighborhood";
+ $("sceneTitle").textContent=view==="home"?"Your family home":view==="interior"?(game.currentBuilding||"Building interior"):game.city+" neighborhood";
  $("sceneSubtitle").textContent=view==="home"?"A safe place to begin":"A small part of a much bigger world";
- $("sceneTag").textContent=view==="home"?"HOME · FAMILY SPACE":"WORLD · "+game.region.toUpperCase();
- $("sceneTip").textContent=p.ageMonths<24?"Your family is caring for you. Grow month by month to unlock more freedom.":"Tap a place in the neighborhood to explore. Your world will keep generating new places.";
+ $("sceneTag").textContent=view==="home"?"HOME · FAMILY SPACE":view==="interior"?"INTERIOR · "+String(game.currentBuilding||"BUILDING").toUpperCase():"WORLD · "+game.region.toUpperCase();
+ $("sceneTip").textContent=p.ageMonths<24?"Your family is caring for you. Grow month by month to unlock more freedom.":view==="interior"?"Tap the room to look around. Use Exit building to return outside.":"Tap a building to enter it, or tap elsewhere to explore.";
  $("cameraLabel").textContent=camera==="top"?"Top-down view":"Isometric-inspired view";
  $("needsNote").textContent=p.ageMonths<24?"Your family helps care for you while you are very young. Your needs still change over time.":"Your needs are your responsibility now. Keep them balanced as you explore.";
- $("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
+ $("homeBtn").textContent=view==="interior"?"← Exit building":"⌂ Home";$("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
  renderFamily();renderActions();drawScene();
 }
 function drawScene(){
  const c=$("worldCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height;
  ctx.clearRect(0,0,w,h);
- if(view==="home")drawHome(ctx,w,h);else drawMap(ctx,w,h);
+ if(view==="home")drawHome(ctx,w,h);else if(view==="interior")drawInterior(ctx,w,h);else drawMap(ctx,w,h);
 }
 function drawHome(ctx,w,h){
  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#b9cfc4");g.addColorStop(1,"#789a8d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
@@ -235,6 +235,25 @@ function drawHome(ctx,w,h){
  ctx.fillStyle="#35534a";ctx.font="16px system-ui";ctx.fillText(game.home,70,520);
  ctx.fillStyle="#55796b";ctx.font="13px system-ui";ctx.fillText("A home generated for the "+game.familyName+" family",70,545);
  if(camera==="iso"){ctx.fillStyle="#12272b55";ctx.fillRect(0,0,w,h);ctx.fillStyle="#f5f2df";ctx.font="13px system-ui";ctx.fillText("Isometric camera mode",w-210,35);}
+}
+function drawInterior(ctx,w,h){
+ ctx.fillStyle="#bca98c";ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#e5d8c1";ctx.fillRect(25,25,w-50,h-50);
+ ctx.fillStyle="#9b836b";ctx.fillRect(25,25,w-50,18);ctx.fillRect(25,h-42,w-50,17);
+ ctx.fillStyle="#d0c2a8";ctx.fillRect(45,55,w-90,h-110);
+ ctx.strokeStyle="#a18b72";ctx.lineWidth=8;ctx.strokeRect(45,55,w-90,h-110);
+ const name=String(game.currentBuilding||"Building");
+ const palette=name.includes("Medical")?["#e9f0ec","#a6c9c3"]:name.includes("Cafe")?["#c9a58c","#765b4d"]:name.includes("School")?["#d6c7a8","#7d9c9b"]:["#d8c6a9","#7e9a8b"];
+ ctx.fillStyle=palette[0];ctx.fillRect(75,100,250,150);ctx.fillRect(365,100,230,150);
+ ctx.fillStyle=palette[1];ctx.fillRect(75,275,520,150);
+ ctx.fillStyle="#4d6b70";ctx.fillRect(95,120,70,55);ctx.fillRect(185,120,70,55);
+ ctx.fillStyle="#795d48";ctx.fillRect(400,130,150,14);ctx.fillRect(400,145,150,55);
+ ctx.fillStyle="#f1e6d2";ctx.font="bold 22px system-ui";ctx.fillText(name,75,82);
+ ctx.fillStyle="#2f4946";ctx.font="15px system-ui";ctx.fillText("Front room",95,220);ctx.fillText("Main room",390,220);ctx.fillText("Common area",95,400);
+ ctx.fillStyle="#98775b";ctx.fillRect(110,305,150,72);ctx.fillStyle="#d8c5a8";ctx.fillRect(120,313,130,56);
+ ctx.fillStyle="#718c83";ctx.fillRect(330,305,110,70);ctx.fillStyle="#d7e4d9";ctx.fillRect(340,315,90,50);
+ ctx.fillStyle="#f4e6cf";ctx.font="13px system-ui";ctx.fillText("Tap objects to interact",75,h-65);
+ ctx.fillStyle="#243e42";ctx.font="13px system-ui";ctx.fillText("Generated interior · "+game.region,75,h-25);
 }
 function drawPerson(ctx,x,y,skin,shirt,emoji){
  ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(x,y+25,22,31,0,0,Math.PI*2);ctx.fill();
@@ -300,7 +319,7 @@ function showModal(title,body){$("modalTitle").textContent=title;$("modalBody").
 function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1800);}
 $("actionGrid").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b)doAction(b.dataset.action);});
 $("monthBtn").addEventListener("click",advanceMonth);
-$("homeBtn").addEventListener("click",()=>{view="home";render();});
+$("homeBtn").addEventListener("click",()=>{view=view==="interior"?"map":"home";render();});
 $("neighborhoodBtn").addEventListener("click",()=>{view="map";render();});
 $("cameraBtn").addEventListener("click",()=>{camera=camera==="top"?"iso":"top";render();});
 $("saveBtn").addEventListener("click",()=>{save();toast("Your life has been saved.");});
@@ -310,10 +329,12 @@ $("modalClose").addEventListener("click",()=>$("modalBack").classList.remove("sh
 $("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))$("modalBack").classList.remove("show");});
 $("modalBody").addEventListener("click",e=>{if(e.target.id==="cancelNew")$("modalBack").classList.remove("show");if(e.target.id==="confirmNew"){$("modalBack").classList.remove("show");makeLife();toast("A brand-new life has begun.");}});
 $("worldCanvas").addEventListener("click",e=>{
- if(view!=="map"||game.player.ageMonths<24){if(view==="map")toast("You need to grow a little before exploring on your own.");return;}
  const rect=e.currentTarget.getBoundingClientRect(),sx=(e.clientX-rect.left)/rect.width*960,sy=(e.clientY-rect.top)/rect.height*600;
+ if(view==="interior"){const object=sx<320?"a seating area":sx<600?"a counter or table":"a shared room";log("You inspected "+object+" inside "+game.currentBuilding+".");game.player.needs.joy=clamp(game.player.needs.joy+3);save();render();return;}
+ if(view!=="map"||game.player.ageMonths<24){if(view==="map")toast("You need to grow a little before exploring on your own.");return;}
  const target=game._visiblePois?.reduce((best,poi)=>{const d=Math.hypot(poi.x-sx,poi.y-sy);return d<best.d?{poi,d}:best;},{d:Infinity});
- const place=target&&target.d<85?target.poi.name:"a new part of "+game.city;
+ if(target&&target.d<85){game.currentBuilding=target.poi.name;view="interior";log("You entered "+target.poi.name+". The interior was generated for this location.");save();render();return;}
+ const place="a new part of "+game.city;
  game.player.worldX=(game.player.worldX??480)+(sx-480);game.player.worldY=(game.player.worldY??300)+(sy-300);
  const cx=Math.floor(game.player.worldX/960),cy=Math.floor(game.player.worldY/600),key=cx+","+cy;
  if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You entered a newly generated district: "+place+".");}else log("You explored "+place+".");
