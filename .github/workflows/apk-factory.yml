@@ -75,10 +75,6 @@ jobs:
       APP_NAME: ${{ inputs.app_name || 'APK Factory Smoke Test' }}
       BUILD_VARIANT: ${{ inputs.build_variant || 'debug' }}
       ARTIFACT_NAME: ${{ inputs.artifact_name || 'APK Factory output' }}
-      APK_SIGNING_KEYSTORE_BASE64: ${{ secrets.APK_SIGNING_KEYSTORE_BASE64 }}
-      APK_SIGNING_KEY_ALIAS: ${{ secrets.APK_SIGNING_KEY_ALIAS }}
-      APK_SIGNING_KEY_PASSWORD: ${{ secrets.APK_SIGNING_KEY_PASSWORD }}
-      APK_SIGNING_STORE_PASSWORD: ${{ secrets.APK_SIGNING_STORE_PASSWORD }}
 
     steps:
       - name: Check out source project
@@ -167,7 +163,10 @@ jobs:
           package = os.environ["APP_ID"]
           if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+", package):
               raise SystemExit("Invalid Android application ID.")
-          name = escape(os.environ["APP_NAME"])
+          raw_name = os.environ["APP_NAME"]
+          if not raw_name or len(raw_name) > 40 or any(ord(c) < 32 for c in raw_name):
+              raise SystemExit("App name must be 1-40 printable characters.")
+          name = escape(raw_name)
           root = Path(os.environ["RUNNER_TEMP"]) / "apk-factory-webview"
           app = root / "app"
           (app / "src/main/java" / Path(*package.split("."))).mkdir(parents=True, exist_ok=True)
@@ -218,10 +217,6 @@ jobs:
               setContentView(view);
               view.loadUrl("file:///android_asset/site/index.html");
             }
-            @Override public void onBackPressed() {
-              WebView view = (WebView) findViewById(android.R.id.content).getRootView();
-              super.onBackPressed();
-            }
           }
           '''.replace("PACKAGE", package)
           (app / "src/main/java" / Path(*package.split(".")) / "MainActivity.java").write_text(java, encoding="utf-8")
@@ -252,28 +247,13 @@ jobs:
           fi
           echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
 
-      - name: Sign release APK when required
-        if: env.BUILD_VARIANT == 'release'
-        shell: bash
-        run: |
-          set -euo pipefail
-          KEYSTORE="$RUNNER_TEMP/apk-factory-release.jks"
-          if [[ -n "$APK_SIGNING_KEYSTORE_BASE64" ]]; then
-            if [[ -z "$APK_SIGNING_KEY_ALIAS" || -z "$APK_SIGNING_KEY_PASSWORD" || -z "$APK_SIGNING_STORE_PASSWORD" ]]; then
-              echo "::error::All four APK signing secrets must be configured together."
-              exit 1
-            fi
-            printf '%s' "$APK_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
-            echo "APK_FACTORY_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
-          fi
-
       - name: Verify and stage APKs
         shell: bash
         run: |
           set -euo pipefail
           BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
           mkdir -p dist
-          mapfile -t APKS < <(find "$BUILD_DIR" -type f -path '*/build/outputs/apk/*/*.apk' -print | sort)
+          mapfile -t APKS < <(find "$BUILD_DIR" -type f -name '*.apk' -path '*/build/outputs/apk/*' -print | sort)
           if [[ ${#APKS[@]} -eq 0 ]]; then
             echo "::error::Build completed but no APK was found under build/outputs/apk/."
             exit 1
@@ -283,23 +263,13 @@ jobs:
             index=$((index + 1))
             candidate="$apk"
             if [[ "$BUILD_VARIANT" == "release" ]] && ! "$BUILD_TOOLS/apksigner" verify "$candidate" >/dev/null 2>&1; then
-              if [[ -z "${APK_FACTORY_KEYSTORE:-}" ]]; then
-                echo "::error::Release APK is unsigned. Configure release signing in the project or add the four APK signing secrets."
-                exit 1
-              fi
-              aligned="$RUNNER_TEMP/aligned-$index.apk"
-              signed="$RUNNER_TEMP/signed-$index.apk"
-              "$BUILD_TOOLS/zipalign" -f -p 4 "$candidate" "$aligned"
-              "$BUILD_TOOLS/apksigner" sign --ks "$APK_FACTORY_KEYSTORE" \
-                --ks-key-alias "$APK_SIGNING_KEY_ALIAS" \
-                --ks-pass env:APK_SIGNING_STORE_PASSWORD \
-                --key-pass env:APK_SIGNING_KEY_PASSWORD \
-                --out "$signed" "$aligned"
-              candidate="$signed"
+              echo "::error::Release APK is unsigned. Configure release signing in your Android project before building."
+              exit 1
             fi
             "$BUILD_TOOLS/zipalign" -c -v 4 "$candidate"
             "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$candidate"
-            "$BUILD_TOOLS/aapt" dump badging "$candidate" | head -n 3
+            "$BUILD_TOOLS/aapt" dump badging "$candidate" > "$RUNNER_TEMP/badging-$index.txt"
+            head -n 3 "$RUNNER_TEMP/badging-$index.txt"
             cp "$candidate" "dist/${ARTIFACT_NAME//[^A-Za-z0-9._-]/_}-$index.apk"
           done
           echo "Verified ${#APKS[@]} APK(s)."
@@ -322,7 +292,7 @@ jobs:
             echo "- Project path: `$PROJECT_PATH`"
             echo "- Mode: `$BUILD_TYPE`"
             echo "- Variant: `$BUILD_VARIANT`"
-            echo "- Result: **$([ "$?" -eq 0 ] && echo 'See job status above' || echo 'See job status above')**"
+            echo "- Job status: **${{ job.status }}**"
             echo
             echo "[Open this run to download the APK artifact](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
           } >> "$GITHUB_STEP_SUMMARY"
