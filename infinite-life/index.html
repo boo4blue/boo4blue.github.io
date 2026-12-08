@@ -125,7 +125,7 @@ function makeLife(){
 }
 function log(s){if(!game)return;game.journal.unshift({day:game.day,text:s});game.journal=game.journal.slice(0,7);}
 function save(){if(!game)return;try{localStorage.setItem("infinite-life-save-v1",JSON.stringify(game));$("saveLabel").textContent="Saved just now";}catch(e){$("saveLabel").textContent="Save unavailable";}}
-function load(){try{const raw=localStorage.getItem("infinite-life-save-v1");if(raw){game=JSON.parse(raw);return true;}}catch(e){}return false;}
+function load(){try{const raw=localStorage.getItem("infinite-life-save-v1");if(raw){game=JSON.parse(raw);game.player=game.player||{};game.player.wallet=Number.isFinite(game.player.wallet)?game.player.wallet:0;game.player.skills=game.player.skills||{learning:0,social:0,fitness:0,creativity:0,work:0};game.player.worldX=Number.isFinite(game.player.worldX)?game.player.worldX:480;game.player.worldY=Number.isFinite(game.player.worldY)?game.player.worldY:300;game.visitedChunks=Array.isArray(game.visitedChunks)?game.visitedChunks:[];return true;}}catch(e){}return false;}
 function ageStage(){const m=game.player.ageMonths;if(m<1)return"Newborn";if(m<12)return"Infant";if(m<36)return"Toddler";if(m<72)return"Young child";if(m<144)return"Child";if(m<216)return"Teenager";if(m<360)return"Young adult";if(m<600)return"Adult";return"Older adult";}
 function ageText(){const m=game.player.ageMonths;if(m<12)return m+" month"+(m===1?"":"s");const y=Math.floor(m/12),mo=m%12;return y+" year"+(y===1?"":"s")+(mo?" "+mo+" mo":"");}
 function stageEmoji(){const m=game.player.ageMonths;return m<36?"👶":m<72?"🧒":m<216?"🧑":m<600?"🧑‍💼":"🧓";}
