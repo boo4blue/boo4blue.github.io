@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b25">
+<meta name="description" content="Infinite Life — a procedurally generated life simulation.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Infinite Life — Generations</title>
+<style>
+:root{color-scheme:dark;--bg:#101b25;--panel:#172632;--panel2:#1d303d;--line:#2b4350;--text:#eef5f2;--muted:#9aafb5;--mint:#9fe3c1;--gold:#f2c98a;--rose:#e8a6a6;--blue:#9fc7e8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#294351 0,#101b25 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#233946;border-radius:12px;padding:10px 13px;transition:background .15s,border-color .15s,transform .15s}
+button:hover{background:#2d4856;border-color:#557482}button:active{transform:scale(.98)}button:disabled{opacity:.4;cursor:not-allowed}
+.app{max-width:1440px;margin:auto;padding:18px clamp(12px,2vw,28px) 28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#b5f0d2,#5d9f92);display:grid;place-items:center;color:#132b2c;font-size:23px;box-shadow:0 7px 25px #07101580}
+.brand h1{font-size:19px;letter-spacing:.13em;margin:0}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.18em}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.quiet{background:transparent}.primary{background:var(--mint);color:#102b28;border-color:transparent;font-weight:750}.primary:hover{background:#baf2d7}
+.statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:0 0 14px}.statusline b{color:var(--text)}.dot{width:7px;height:7px;background:#8ee0b8;border-radius:50%;display:inline-block;margin-right:5px}
+.layout{display:grid;grid-template-columns:255px minmax(0,1fr) 270px;gap:14px;align-items:start}
+.panel{background:linear-gradient(155deg,#1b2c38,#15242f);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 12px 35px #07121b55}
+.panel h2{font-size:13px;letter-spacing:.13em;text-transform:uppercase;color:#c6d9d8;margin:0 0 13px}
+.person{display:flex;gap:12px;align-items:center;margin-bottom:14px}.avatar{width:58px;height:58px;border-radius:17px;background:linear-gradient(145deg,#f2d4b5,#b6d7c6);display:grid;place-items:center;font-size:31px;flex:none}
+.person strong{display:block;font-size:16px}.person small{color:var(--muted)}
+.trait{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:20px;background:#29473f;color:#bcebd2;font-size:11px}
+.stat{margin:12px 0}.stat-head{display:flex;justify-content:space-between;color:#d5e1df;font-size:12px;margin-bottom:5px}.track{height:8px;border-radius:20px;background:#0d1921;overflow:hidden}.fill{height:100%;width:50%;border-radius:20px;background:linear-gradient(90deg,#6fbaa0,#b5e9c9);transition:width .25s}.fill.low{background:linear-gradient(90deg,#d18b7c,#f0c28c)}
+.smallnote{font-size:12px;color:var(--muted);line-height:1.5}.world{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:13px;font-size:12px}.world span{color:var(--muted)}
+.center{min-width:0}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.scene-head h2{font-size:17px;margin:0}.scene-head small{color:var(--muted)}
+.scene-wrap{position:relative;overflow:hidden;border-radius:18px;border:1px solid #35505c;background:#233b42;box-shadow:0 15px 40px #07121b77}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:pan-y}
+.scene-label{position:absolute;top:12px;left:12px;padding:7px 10px;border-radius:10px;background:#10212bcc;border:1px solid #ffffff22;font-size:12px;backdrop-filter:blur(8px)}
+.scene-tip{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#e8f4ed;background:#10212bbd;border:1px solid #ffffff20;border-radius:10px;padding:7px;font-size:11px;pointer-events:none}
+.scene-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.scene-controls button{flex:1;min-width:105px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}.action{min-height:75px;text-align:left;padding:10px;background:#1c303c}.action .emoji{font-size:21px;display:block;margin-bottom:3px}.action b{font-size:12px;display:block}.action small{font-size:10px;color:var(--muted)}
+.family-list{display:grid;gap:9px}.family-member{display:flex;align-items:center;gap:9px;padding:8px;border-radius:12px;background:#1d303b}.mini-avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#344d58;font-size:18px}.family-member strong{display:block;font-size:12px}.family-member small{display:block;color:var(--muted);font-size:10px}
+.log{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.log-item{font-size:11px;color:var(--muted);padding:5px 0;border-bottom:1px solid #ffffff0c}.log-item b{color:#dceae3}
+.birth-card{margin-bottom:14px;padding:13px 15px;border:1px solid #587263;background:linear-gradient(110deg,#244438,#1a3039);border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px}.birth-card strong{display:block;font-size:14px}.birth-card span{font-size:12px;color:#c5dcd0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 15px;border-radius:12px;background:#e0f5e9;color:#15352a;font-weight:700;box-shadow:0 8px 30px #0008;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.modal-back{position:fixed;inset:0;background:#07121bd9;display:none;place-items:center;padding:18px;z-index:10}.modal-back.show{display:grid}.modal{width:min(520px,100%);max-height:85vh;overflow:auto;background:#172832;border:1px solid #49616a;border-radius:20px;padding:20px}.modal h2{margin:0 0 8px}.modal p{color:var(--muted);font-size:13px}.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:1050px){.layout{grid-template-columns:230px minmax(0,1fr)}.right{grid-column:1/-1}.right .family-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.app{padding:12px 10px 22px}.topbar{align-items:flex-start}.brand h1{font-size:16px}.top-actions button{font-size:12px;padding:8px}.layout{grid-template-columns:1fr}.left,.right{grid-column:auto}.center{order:-1}.scene-head{align-items:flex-start}.scene-wrap canvas{aspect-ratio:4/3}.actions{grid-template-columns:repeat(3,minmax(0,1fr))}.action{min-height:68px;padding:8px}.right .family-list{grid-template-columns:1fr 1fr}.birth-card{align-items:flex-start;flex-direction:column}.birth-card button{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="mark">✦</div><div><h1>INFINITE LIFE</h1><small>GENERATIONS · LIVING WORLD SIMULATOR</small></div></div>
+  <div class="top-actions"><button class="quiet" id="newLifeBtn">↻ New life</button><button class="quiet" id="saveBtn">Save</button><button class="quiet" id="helpBtn">How to play</button></div>
+</header>
+<div class="statusline"><span><i class="dot"></i><b id="worldName">Loading world</b></span><span>•</span><span id="dateLabel">Day 1 · Spring</span><span>•</span><span id="weatherLabel">Mild weather</span><span>•</span><span id="saveLabel">Autosave on</span></div>
+<div class="birth-card"><div><strong id="birthTitle">A new life begins</strong><span id="birthDesc">A new person has entered a world that keeps moving.</span></div><button class="primary" id="monthBtn">Grow one month →</button></div>
+<main class="layout">
+<aside class="panel left">
+  <h2>Life profile</h2>
+  <div class="person"><div class="avatar" id="avatar">👶</div><div><strong id="playerName">Newborn</strong><small id="ageLabel">Newborn · 0 months</small><span class="trait" id="traitLabel">Curious</span></div></div>
+  <div class="stat"><div class="stat-head"><span>Hunger</span><b id="hungerNum">80%</b></div><div class="track"><div class="fill" id="hungerBar"></div></div></div>
+  <div class="stat"><div class="stat-head"><span>Comfort</span><b id="comfortNum">80%</b></div><div class="track"><div class="fill" id="comfortBar"></div></div></div>
+  <div class="stat"><div class="stat-head"><span>Energy</span><b id="energyNum">80%</b></div><div class="track"><div class="fill" id="energyBar"></div></div></div>
+  <div class="stat"><div class="stat-head"><span>Hygiene</span><b id="hygieneNum">80%</b></div><div class="track"><div class="fill" id="hygieneBar"></div></div></div>
+  <div class="stat"><div class="stat-head"><span>Happiness</span><b id="joyNum">80%</b></div><div class="track"><div class="fill" id="joyBar"></div></div></div>
+  <p class="smallnote" id="needsNote">Your family is looking after you. Your needs change as time passes.</p>
+  <div class="world"><div><span>Family funds</span><br><b id="moneyLabel">$0</b></div><div><span>Home</span><br><b id="homeLabel">Family home</b></div></div>
+  <div class="world"><div><span>Personality</span><br><b id="personalityLabel">—</b></div><div><span>Birthplace</span><br><b id="birthplaceLabel">—</b></div></div>
+</aside>
+<section class="center">
+  <div class="scene-head"><div><h2 id="sceneTitle">Your family home</h2><small id="sceneSubtitle">A quiet beginning</small></div><small id="cameraLabel">Top-down view</small></div>
+  <div class="scene-wrap"><canvas id="worldCanvas" width="960" height="600" aria-label="Illustrated game world"></canvas><div class="scene-label" id="sceneTag">HOME · FAMILY SPACE</div><div class="scene-tip" id="sceneTip">Your first days begin here. Your family will care for you.</div></div>
+  <div class="scene-controls"><button id="homeBtn">⌂ Home</button><button id="neighborhoodBtn">▦ Neighborhood</button><button id="cameraBtn">◫ Change view</button></div>
+  <div class="actions" id="actionGrid">
+    <button class="action" data-action="feed"><span class="emoji">🍼</span><b>Feed</b><small>Reduce hunger</small></button>
+    <button class="action" data-action="cuddle"><span class="emoji">🤱</span><b>Cuddle</b><small>Feel safe and loved</small></button>
+    <button class="action" data-action="sleep"><span class="emoji">🌙</span><b>Sleep</b><small>Restore energy</small></button>
+    <button class="action" data-action="bath"><span class="emoji">🛁</span><b>Bath</b><small>Freshen up</small></button>
+    <button class="action" data-action="play"><span class="emoji">🧸</span><b>Play</b><small>Have some fun</small></button>
+    <button class="action" data-action="look"><span class="emoji">👀</span><b>Look around</b><small>Notice your world</small></button>
+  </div>
+</section>
+<aside class="panel right">
+  <h2>Your family</h2><div class="family-list" id="familyList"></div>
+  <div class="log"><h2>Life journal</h2><div id="journal"><div class="log-item">A new story is beginning.</div></div></div>
+</aside>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-back" id="modalBack"><div class="modal"><h2 id="modalTitle">How to play</h2><div id="modalBody"></div><div class="modal-actions"><button class="primary" id="modalClose">Got it</button></div></div></div>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const int=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const clamp=n=>Math.max(0,Math.min(100,n));
+const firstNames=["Avery","Riley","Jordan","Casey","Morgan","Taylor","Jamie","Cameron","Parker","Quinn","Rowan","Skyler","Ellis","Sage","Noah","Mia","Liam","Amara","Elliot","Zoe","Kai","Nora","Ezra","Ivy"];
+const lastNames=["Bennett","Hayes","Carter","Reed","Brooks","Parker","Morgan","Rivera","Coleman","Bailey","Foster","Wells","Turner","Price","Miller","Chen","Patel","Garcia"];
+const cities=["Maple Crossing","Northbridge","Silverlake","Westhaven","Pine Ridge","Clearwater","Ashford","Brookfield","Fairview","Oakmont","Redstone","Willow Bay"];
+const traits=["Curious","Gentle","Energetic","Observant","Brave","Creative","Patient","Independent","Sociable","Determined","Playful","Thoughtful"];
+const jobs=["Nurse","Electrician","Teacher","Shop manager","Mechanic","Chef","Software developer","Paramedic","Builder","Artist","Accountant","Delivery driver","Small business owner","Librarian","Engineer"];
+const personalities=["Warm and patient","Quiet and thoughtful","Outgoing and funny","Ambitious and focused","Creative and spontaneous","Practical and dependable","Adventurous and bold","Gentle and caring"];
+const weather=["Clear skies","Light rain","Cloudy","Breezy","Warm sunshine"];
+const homes=["Small family house","Apartment home","Suburban townhouse","Countryside cottage","City apartment"];
+const regions=["Green Valley","East District","Old Town","Lake Quarter","Cedar Heights","Riverside"];
+let game=null,view="home",camera="top",toastTimer=null;
+function makeMember(role,age){
+ const gender=pick(["woman","man"]);
+ const name=pick(firstNames)+" "+pick(lastNames);
+ return {id:Math.random().toString(36).slice(2),name,role,age,gender,job:role==="Parent"?pick(jobs):"Student",personality:pick(personalities),mood:pick(["Happy","Tired","Focused","Relaxed","Busy"]),emoji:role==="Parent"?(gender==="woman"?"👩":"👨"): "🧑"};
+}
+function makeLife(){
+ const surname=pick(lastNames),city=pick(cities),region=pick(regions);
+ const parentCount=pick([1,2,2,2]);
+ const family=[makeMember("Parent",int(22,43))];
+ if(parentCount===2) family.push(makeMember("Parent",int(23,45)));
+ const siblingCount=int(0,3);
+ for(let i=0;i<siblingCount;i++)family.push(makeMember("Sibling",int(2,15)));
+ family.forEach(m=>{m.name=m.name.split(" ")[0]+" "+surname;});
+ const playerName=pick(firstNames)+" "+surname;
+ const wealth=pick(["low","modest","comfortable","wealthy"]);
+ const funds=wealth==="low"?int(80,450):wealth==="modest"?int(500,2200):wealth==="comfortable"?int(2500,9000):int(15000,60000);
+ const p={name:playerName,ageMonths:0,trait:pick(traits),personality:pick(personalities),gender:pick(["girl","boy"]),skin:int(0,4),hair:pick(["dark","brown","blond","black","auburn"]),needs:{hunger:int(65,95),comfort:int(65,95),energy:int(65,95),hygiene:int(70,100),joy:int(65,95)},x:480,y:350};
+ game={seed:int(100000,999999),day:1,month:pick(["Spring","Summer","Autumn","Winter"]),weather:pick(weather),city,region,familyName:surname,home:pick(homes),funds,wealth,family,player:p,journal:[],visited:["Family home"],milestones:[],time:8};
+ log("You were born in "+city+", in the "+region+". Your story begins today.");
+ log("Your family name is "+surname+". Your first personality trait is "+p.trait.toLowerCase()+".");
+ save();view="home";render();
+}
+function log(s){if(!game)return;game.journal.unshift({day:game.day,text:s});game.journal=game.journal.slice(0,7);}
+function save(){if(!game)return;try{localStorage.setItem("infinite-life-save-v1",JSON.stringify(game));$("saveLabel").textContent="Saved just now";}catch(e){$("saveLabel").textContent="Save unavailable";}}
+function load(){try{const raw=localStorage.getItem("infinite-life-save-v1");if(raw){game=JSON.parse(raw);return true;}}catch(e){}return false;}
+function ageStage(){const m=game.player.ageMonths;if(m<1)return"Newborn";if(m<12)return"Infant";if(m<36)return"Toddler";if(m<72)return"Young child";if(m<144)return"Child";if(m<216)return"Teenager";if(m<360)return"Young adult";if(m<600)return"Adult";return"Older adult";}
+function ageText(){const m=game.player.ageMonths;if(m<12)return m+" month"+(m===1?"":"s");const y=Math.floor(m/12),mo=m%12;return y+" year"+(y===1?"":"s")+(mo?" "+mo+" mo":"");}
+function stageEmoji(){const m=game.player.ageMonths;return m<36?"👶":m<72?"🧒":m<216?"🧑":m<600?"🧑‍💼":"🧓";}
+function updateNeeds(){
+ const n=game.player.needs;
+ n.hunger=clamp(n.hunger-int(1,3));n.energy=clamp(n.energy-int(0,2));n.hygiene=clamp(n.hygiene-int(0,1));n.joy=clamp(n.joy-int(0,1));
+ if(n.hunger<35&&game.family.length){n.hunger=clamp(n.hunger+int(4,8));n.comfort=clamp(n.comfort+1);log(pick(["A parent noticed you were hungry and brought you a bottle.","Your family checked on you and made sure you were fed."]));}
+ if(n.comfort<25&&game.family.length){n.comfort=clamp(n.comfort+int(3,7));log("Someone in your family came over to comfort you.");}
+ game.time=(game.time+1)%24;
+ if(game.time===0){game.day++;if(game.day%30===0)game.month=pick(["Spring","Summer","Autumn","Winter"]);if(Math.random()<.25)game.weather=pick(weather);}
+ game.family.forEach(m=>{if(Math.random()<.16)m.mood=pick(["Happy","Tired","Focused","Relaxed","Busy"]);});
+ save();render();
+}
+function advanceMonth(){
+ const old=ageStage();game.player.ageMonths++;game.day+=30;game.time=8;
+ game.player.needs.energy=clamp(game.player.needs.energy+15);game.player.needs.joy=clamp(game.player.needs.joy+8);
+ const now=ageStage();
+ if(old!==now){log("You reached a new life stage: "+now+". New activities are becoming possible.");toast("Growing up: "+now+"!");}
+ else log("Another month passes. You are now "+ageText()+" old.");
+ if(game.player.ageMonths===1)log("You are beginning to recognize familiar voices and faces.");
+ if(game.player.ageMonths===12)log("Your first birthday! Your family celebrates with you.");
+ if(game.player.ageMonths===24)log("You are now a toddler. You can explore the home and neighborhood.");
+ if(game.player.ageMonths===72)log("You are starting school-age life. Your world is getting bigger.");
+ save();render();
+}
+function doAction(action){
+ const n=game.player.needs,stage=ageStage();
+ if(action==="feed"){n.hunger=clamp(n.hunger+38);n.joy=clamp(n.joy+5);log("You were fed. Hunger is easing.");}
+ if(action==="cuddle"){n.comfort=clamp(n.comfort+35);n.joy=clamp(n.joy+14);log("A family member spent time holding and comforting you.");}
+ if(action==="sleep"){n.energy=clamp(n.energy+42);n.comfort=clamp(n.comfort+7);log("You had a peaceful rest.");}
+ if(action==="bath"){n.hygiene=clamp(n.hygiene+48);n.joy=clamp(n.joy+3);log("You had a warm bath and feel fresh.");}
+ if(action==="play"){n.joy=clamp(n.joy+24);n.energy=clamp(n.energy-9);n.comfort=clamp(n.comfort+5);log("You spent time playing with a toy.");}
+ if(action==="look"){n.joy=clamp(n.joy+7);log("You noticed something new in your surroundings.");}
+ toast(({feed:"You were fed",cuddle:"You feel loved",sleep:"Rest time",bath:"All clean",play:"Playtime",look:"You look around"})[action]);save();render();
+}
+function renderFamily(){
+ $("familyList").innerHTML=game.family.map(m=>'<div class="family-member"><div class="mini-avatar">'+m.emoji+'</div><div><strong>'+escapeHtml(m.name)+'</strong><small>'+m.role+' · '+m.job+' · '+m.mood+'</small></div></div>').join("")||'<div class="smallnote">No family members are listed.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setStat(id,value){$(id+"Num").textContent=Math.round(value)+"%";$(id+"Bar").style.width=value+"%";$(id+"Bar").classList.toggle("low",value<30);}
+function render(){
+ if(!game)return;
+ const p=game.player,n=p.needs;
+ $("worldName").textContent=game.city+" · "+game.region;$("dateLabel").textContent="Day "+game.day+" · "+game.month;$("weatherLabel").textContent=game.weather;
+ $("playerName").textContent=p.name;$("ageLabel").textContent=ageStage()+" · "+ageText();$("avatar").textContent=stageEmoji();$("traitLabel").textContent=p.trait;
+ setStat("hunger",n.hunger);setStat("comfort",n.comfort);setStat("energy",n.energy);setStat("hygiene",n.hygiene);setStat("joy",n.joy);
+ $("moneyLabel").textContent="$"+game.funds.toLocaleString();$("homeLabel").textContent=game.home;$("personalityLabel").textContent=p.personality;$("birthplaceLabel").textContent=game.city;
+ $("birthTitle").textContent=p.name+" was born into the "+game.familyName+" family";$("birthDesc").textContent="A "+game.wealth+" household in "+game.city+". Every month changes your story.";
+ $("monthBtn").textContent="Grow one month →";$("monthBtn").disabled=p.ageMonths>=720;
+ $("journal").innerHTML=game.journal.map(j=>'<div class="log-item"><b>Day '+j.day+':</b> '+escapeHtml(j.text)+'</div>').join("");
+ $("sceneTitle").textContent=view==="home"?"Your family home":game.city+" neighborhood";
+ $("sceneSubtitle").textContent=view==="home"?"A safe place to begin":"A small part of a much bigger world";
+ $("sceneTag").textContent=view==="home"?"HOME · FAMILY SPACE":"WORLD · "+game.region.toUpperCase();
+ $("sceneTip").textContent=p.ageMonths<24?"Your family is caring for you. Grow month by month to unlock more freedom.":"Tap a place in the neighborhood to explore. Your world will keep generating new places.";
+ $("cameraLabel").textContent=camera==="top"?"Top-down view":"Isometric-inspired view";
+ $("needsNote").textContent=p.ageMonths<24?"Your family helps care for you while you are very young. Your needs still change over time.":"Your needs are your responsibility now. Keep them balanced as you explore.";
+ $("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
+ renderFamily();drawScene();
+}
+function drawScene(){
+ const c=$("worldCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);
+ if(view==="home")drawHome(ctx,w,h);else drawMap(ctx,w,h);
+}
+function drawHome(ctx,w,h){
+ const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#b9cfc4");g.addColorStop(1,"#789a8d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#e9dfca";ctx.fillRect(30,25,w-60,h-50);
+ ctx.fillStyle="#d1c3a9";ctx.fillRect(30,25,w-60,90);
+ ctx.fillStyle="#8eb9c0";ctx.fillRect(80,48,170,78);ctx.strokeStyle="#f5f1df";ctx.lineWidth=10;ctx.strokeRect(80,48,170,78);ctx.beginPath();ctx.moveTo(165,48);ctx.lineTo(165,126);ctx.moveTo(80,87);ctx.lineTo(250,87);ctx.stroke();
+ ctx.fillStyle="#b78f72";ctx.fillRect(315,40,280,65);ctx.fillStyle="#7e6554";ctx.fillRect(315,40,280,10);
+ ctx.fillStyle="#c6a27e";ctx.fillRect(80,190,280,150);ctx.fillStyle="#e5d3b7";ctx.fillRect(92,202,256,126);
+ ctx.fillStyle="#688c80";ctx.fillRect(460,190,340,170);ctx.fillStyle="#d5c8ac";ctx.fillRect(478,207,304,140);
+ ctx.fillStyle="#c4a77e";ctx.fillRect(105,385,255,85);ctx.fillStyle="#ebd7b4";ctx.fillRect(117,397,231,61);
+ ctx.fillStyle="#9a765f";ctx.fillRect(585,400,190,60);ctx.fillStyle="#c4a27e";ctx.fillRect(585,390,190,15);
+ ctx.fillStyle="#547b68";ctx.beginPath();ctx.arc(830,170,28,0,Math.PI*2);ctx.fill();ctx.fillRect(818,190,24,50);
+ ctx.fillStyle="#a6b9a6";ctx.fillRect(400,455,130,25);
+ // Crib and baby
+ ctx.fillStyle="#916c4d";ctx.fillRect(390,255,150,120);ctx.fillStyle="#f5eee1";ctx.fillRect(400,266,130,98);ctx.strokeStyle="#8c674c";ctx.lineWidth=8;for(let x=410;x<530;x+=22){ctx.beginPath();ctx.moveTo(x,260);ctx.lineTo(x,372);ctx.stroke();}
+ ctx.fillStyle="#d4e9e3";ctx.beginPath();ctx.ellipse(465,316,42,28,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#f1c9ae";ctx.beginPath();ctx.arc(466,306,19,0,Math.PI*2);ctx.fill();ctx.fillStyle="#463a35";ctx.beginPath();ctx.arc(459,303,2,0,7);ctx.arc(473,303,2,0,7);ctx.fill();
+ // Parents
+ drawPerson(ctx,665,310,"#d79d78","#456a6a",game.family[0]?.emoji||"👩");
+ if(game.family[1])drawPerson(ctx,720,315,"#b97861","#6d7d9c",game.family[1].emoji);
+ ctx.fillStyle="#314d4a";ctx.font="17px system-ui";ctx.fillText("Your crib",425,390);
+ ctx.fillStyle="#35534a";ctx.font="16px system-ui";ctx.fillText(game.home,70,520);
+ ctx.fillStyle="#55796b";ctx.font="13px system-ui";ctx.fillText("A home generated for the "+game.familyName+" family",70,545);
+ if(camera==="iso"){ctx.fillStyle="#12272b55";ctx.fillRect(0,0,w,h);ctx.fillStyle="#f5f2df";ctx.font="13px system-ui";ctx.fillText("Isometric camera mode",w-210,35);}
+}
+function drawPerson(ctx,x,y,skin,shirt,emoji){
+ ctx.fillStyle=shirt;ctx.beginPath();ctx.ellipse(x,y+25,22,31,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(x,y-8,18,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle="#263b3d";ctx.beginPath();ctx.arc(x-6,y-10,2,0,7);ctx.arc(x+6,y-10,2,0,7);ctx.fill();
+ ctx.fillStyle="#f7f3e9";ctx.font="11px system-ui";ctx.textAlign="center";ctx.fillText(emoji,x,y+62);ctx.textAlign="left";
+}
+function drawMap(ctx,w,h){
+ ctx.fillStyle="#8da994";ctx.fillRect(0,0,w,h);
+ for(let y=0;y<h;y+=72)for(let x=0;x<w;x+=92){ctx.fillStyle=((x+y)/72)%2?"#8aaa8b":"#94b08f";ctx.fillRect(x+2,y+2,88,68);}
+ ctx.fillStyle="#b8b6a7";ctx.fillRect(0,255,w,78);ctx.fillRect(420,0,75,h);
+ ctx.fillStyle="#e2d7c0";for(let x=0;x<w;x+=48){ctx.fillRect(x,291,25,5);}for(let y=0;y<h;y+=48){ctx.fillRect(455,y,5,25);}
+ const buildings=[["Home",95,95,"#d8b78d"],["Market",610,70,"#b8c7b1"],["Clinic",730,360,"#c7d6d2"],["Park",100,390,"#79a982"],["School",600,440,"#d2b6a0"],["Cafe",300,85,"#c9a4a0"]];
+ buildings.forEach(b=>{ctx.fillStyle=b[3];ctx.fillRect(b[1],b[2],125,85);ctx.fillStyle="#725f51";ctx.fillRect(b[1]-7,b[2]-14,139,18);ctx.fillStyle="#496b6d";ctx.fillRect(b[1]+17,b[2]+18,26,28);ctx.fillRect(b[1]+78,b[2]+18,26,28);ctx.fillStyle="#3b5149";ctx.font="14px system-ui";ctx.fillText(b[0],b[1]+12,b[2]+105);});
+ for(let i=0;i<10;i++){const x=(i*137+80)%w,y=(i*91+160)%h;ctx.fillStyle="#47785b";ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.fillStyle="#6c9c70";ctx.beginPath();ctx.arc(x-4,y-4,9,0,7);ctx.fill();}
+ ctx.fillStyle="#243e42";ctx.font="18px system-ui";ctx.fillText(game.city,36,42);
+ ctx.fillStyle="#f2e7d2";ctx.beginPath();ctx.arc(game.player.x,game.player.y,14,0,7);ctx.fill();ctx.strokeStyle="#375e56";ctx.lineWidth=4;ctx.stroke();ctx.fillStyle="#243e42";ctx.font="12px system-ui";ctx.fillText("You",game.player.x+18,game.player.y+4);
+ if(camera==="iso"){ctx.fillStyle="#132c2b22";ctx.fillRect(0,0,w,h);ctx.fillStyle="#f7f1df";ctx.font="13px system-ui";ctx.fillText("Isometric camera mode",w-210,35);}
+}
+function showModal(title,body){$("modalTitle").textContent=title;$("modalBody").innerHTML=body;$("modalBack").classList.add("show");}
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1800);}
+$("actionGrid").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b)doAction(b.dataset.action);});
+$("monthBtn").addEventListener("click",advanceMonth);
+$("homeBtn").addEventListener("click",()=>{view="home";render();});
+$("neighborhoodBtn").addEventListener("click",()=>{view="map";render();});
+$("cameraBtn").addEventListener("click",()=>{camera=camera==="top"?"iso":"top";render();});
+$("saveBtn").addEventListener("click",()=>{save();toast("Your life has been saved.");});
+$("newLifeBtn").addEventListener("click",()=>showModal("Start a new life?","<p>This creates a completely new random character, family, home and birthplace. Your current life is saved only on this device until you replace it.</p><div class='modal-actions'><button id='cancelNew'>Keep current life</button><button class='primary' id='confirmNew'>Start new life</button></div>"));
+$("helpBtn").addEventListener("click",()=>showModal("How to play","<p><b>Begin as a newborn.</b> Your family has its own jobs, personalities and routines. Use the care actions to keep your needs balanced.</p><p><b>Grow up.</b> Tap Grow one month to advance your age and unlock new life stages. Toddlers can begin exploring the neighborhood.</p><p><b>Explore.</b> Switch between your home and the generated neighborhood. Your saved character and world stay on this device.</p><p><b>Keep living.</b> This is an early playable foundation. The world, jobs, relationships, businesses, vehicles and larger procedural systems will be added in later updates.</p>"));
+$("modalClose").addEventListener("click",()=>$("modalBack").classList.remove("show"));
+$("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))$("modalBack").classList.remove("show");});
+$("modalBody").addEventListener("click",e=>{if(e.target.id==="cancelNew")$("modalBack").classList.remove("show");if(e.target.id==="confirmNew"){$("modalBack").classList.remove("show");makeLife();toast("A brand-new life has begun.");}});
+$("worldCanvas").addEventListener("click",e=>{
+ if(view!=="map"||game.player.ageMonths<24){if(view==="map")toast("You need to grow a little before exploring on your own.");return;}
+ const rect=e.currentTarget.getBoundingClientRect();game.player.x=(e.clientX-rect.left)/rect.width*960;game.player.y=(e.clientY-rect.top)/rect.height*600;
+ const places=["a neighborhood shop","a small park","a nearby home","a local cafe","a quiet street"];
+ const place=pick(places);if(!game.visited.includes(place)){game.visited.push(place);log("You discovered "+place+".");}else log("You spent some time at "+place+".");
+ game.player.needs.energy=clamp(game.player.needs.energy-3);game.player.needs.joy=clamp(game.player.needs.joy+4);save();render();
+});
+document.addEventListener("keydown",e=>{
+ if(view!=="map"||game.player.ageMonths<24)return;
+ const step=18;let moved=true;
+ if(e.key==="ArrowUp"||e.key==="w")game.player.y-=step;else if(e.key==="ArrowDown"||e.key==="s")game.player.y+=step;else if(e.key==="ArrowLeft"||e.key==="a")game.player.x-=step;else if(e.key==="ArrowRight"||e.key==="d")game.player.x+=step;else moved=false;
+ if(moved){e.preventDefault();game.player.x=clamp(game.player.x/960)*960;game.player.y=clamp(game.player.y/600)*600;render();}
+});
+if(!load())makeLife();else render();
+setInterval(updateNeeds,18000);
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
