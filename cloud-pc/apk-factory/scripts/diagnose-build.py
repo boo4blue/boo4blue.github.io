@@ -2,7 +2,6 @@
 """Classify common Android build failures without changing project source."""
 import re
 import sys
-from pathlib import Path
 
 text = sys.stdin.read()
 rules = [
