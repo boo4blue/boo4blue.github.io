@@ -216,11 +216,11 @@ jobs:
           if [[ "$BUILD_TYPE" == "webview" ]]; then BUILD_DIR="$RUNNER_TEMP/apk-factory-webview"; else BUILD_DIR="$PROJECT_DIR"; fi
           cd "$BUILD_DIR"
           if [[ -f ./gradlew ]]; then
-  chmod +x ./gradlew
-  ./gradlew --no-daemon --stacktrace "$TASK" 2>&1 | tee "$RUNNER_TEMP/apk-factory-build.log"
-else
-  gradle --no-daemon --stacktrace "$TASK" 2>&1 | tee "$RUNNER_TEMP/apk-factory-build.log"
-fi
+            chmod +x ./gradlew
+            ./gradlew --no-daemon --stacktrace "$TASK" 2>&1 | tee "$RUNNER_TEMP/apk-factory-build.log"
+          else
+            gradle --no-daemon --stacktrace "$TASK" 2>&1 | tee "$RUNNER_TEMP/apk-factory-build.log"
+          fi
           echo "build_dir=$BUILD_DIR" >> "$GITHUB_OUTPUT"
 
       - name: Safe Gradle recovery retry
