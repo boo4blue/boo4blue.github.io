@@ -375,21 +375,23 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: pixel_7_pro
+          emulator-boot-timeout: 900
+          disable-animations: true
           script: |
             set -euo pipefail
             for apk in "$GITHUB_WORKSPACE"/dist/*.apk; do
-              package=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+              package=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")
               [[ -n "$package" ]] || { echo "Could not read package name from $apk"; exit 1; }
-              adb install -r "$apk"
+              timeout 90s adb install -r "$apk"
               adb logcat -c
-              adb shell monkey -p "$package" 1
+              timeout 30s adb shell monkey -p "$package" 1
               sleep 8
-              if adb logcat -d | grep -E "FATAL EXCEPTION|Process: $package, PID:"; then
+              if timeout 20s adb logcat -d | grep -E "FATAL EXCEPTION|Process: $package, PID:"; then
                 echo "App launch crash detected: $package"
                 exit 1
               fi
-              adb shell am force-stop "$package"
+              timeout 20s adb shell am force-stop "$package"
               echo "Emulator launch check passed: $package"
             done
 
