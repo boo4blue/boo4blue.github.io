@@ -1,0 +1,328 @@
+name: Android APK Factory
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_repository:
+        description: "Public GitHub source repository (owner/repository)"
+        required: true
+        default: "boo4blue/boo4blue.github.io"
+        type: string
+      source_ref:
+        description: "Branch, tag, or commit to build"
+        required: true
+        default: "main"
+        type: string
+      project_path:
+        description: "Project folder inside the source repository"
+        required: true
+        default: "."
+        type: string
+      build_type:
+        description: "How to package the project"
+        required: true
+        default: "native-gradle"
+        type: choice
+        options:
+          - native-gradle
+          - webview
+      app_id:
+        description: "Android application ID (WebView mode)"
+        required: true
+        default: "com.blaze.generatedapp"
+        type: string
+      app_name:
+        description: "Android app display name (WebView mode)"
+        required: true
+        default: "Blaze App"
+        type: string
+      build_variant:
+        description: "Debug is automatically signed; Release must be signed"
+        required: true
+        default: "debug"
+        type: choice
+        options:
+          - debug
+          - release
+      artifact_name:
+        description: "Name of the downloadable build artifact"
+        required: true
+        default: "APK Factory output"
+        type: string
+  push:
+    paths:
+      - ".github/workflows/apk-factory.yml"
+      - "cloud-pc/apk-factory/test-fixture/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-factory-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    name: Build and verify APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      SOURCE_REPOSITORY: ${{ inputs.source_repository || github.repository }}
+      SOURCE_REF: ${{ inputs.source_ref || github.ref_name }}
+      PROJECT_PATH: ${{ inputs.project_path || 'cloud-pc/apk-factory/test-fixture' }}
+      BUILD_TYPE: ${{ inputs.build_type || 'webview' }}
+      APP_ID: ${{ inputs.app_id || 'com.blaze.apkfactory.smoketest' }}
+      APP_NAME: ${{ inputs.app_name || 'APK Factory Smoke Test' }}
+      BUILD_VARIANT: ${{ inputs.build_variant || 'debug' }}
+      ARTIFACT_NAME: ${{ inputs.artifact_name || 'APK Factory output' }}
+      APK_SIGNING_KEYSTORE_BASE64: ${{ secrets.APK_SIGNING_KEYSTORE_BASE64 }}
+      APK_SIGNING_KEY_ALIAS: ${{ secrets.APK_SIGNING_KEY_ALIAS }}
+      APK_SIGNING_KEY_PASSWORD: ${{ secrets.APK_SIGNING_KEY_PASSWORD }}
+      APK_SIGNING_STORE_PASSWORD: ${{ secrets.APK_SIGNING_STORE_PASSWORD }}
+
+    steps:
+      - name: Check out source project
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: ${{ env.SOURCE_REF }}
+          path: source
+          persist-credentials: false
+
+      - name: Validate build inputs
+        id: validate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! "$SOURCE_REPOSITORY" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::Source repository must use owner/repository format."
+            exit 1
+          fi
+          if [[ "$BUILD_TYPE" != "native-gradle" && "$BUILD_TYPE" != "webview" ]]; then
+            echo "::error::Unsupported build type."
+            exit 1
+          fi
+          if [[ "$BUILD_VARIANT" != "debug" && "$BUILD_VARIANT" != "release" ]]; then
+            echo "::error::Unsupported build variant."
+            exit 1
+          fi
+          PROJECT_DIR="$(python3 - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path("source").resolve()
+          requested = Path(os.environ["PROJECT_PATH"])
+          project = (root / requested).resolve()
+          if not project.is_relative_to(root):
+              raise SystemExit("Project path must remain inside the checked-out source repository.")
+          if not project.is_dir():
+              raise SystemExit(f"Project directory does not exist: {project}")
+          print(project)
+          PY
+          )"
+          echo "project_dir=$PROJECT_DIR" >> "$GITHUB_OUTPUT"
+          if [[ "$BUILD_TYPE" == "webview" ]]; then
+            if [[ ! -f "$PROJECT_DIR/index.html" ]]; then
+              echo "::error::WebView mode requires index.html in the selected project folder."
+              exit 1
+            fi
+            if [[ ! "$APP_ID" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then
+              echo "::error::App ID must be a valid dotted Android application ID."
+              exit 1
+            fi
+          else
+            if [[ ! -f "$PROJECT_DIR/settings.gradle" && ! -f "$PROJECT_DIR/settings.gradle.kts" && ! -f "$PROJECT_DIR/build.gradle" && ! -f "$PROJECT_DIR/build.gradle.kts" ]]; then
+              echo "::error::No Gradle build files found in the selected project folder."
+              exit 1
+            fi
+          fi
+          echo "Validated $BUILD_TYPE project at $PROJECT_DIR"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+
+      - name: Set up Gradle and dependency cache
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Android WebView wrapper
+        if: env.BUILD_TYPE == 'webview'
+        env:
+          PROJECT_DIR: ${{ steps.validate.outputs.project_dir }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+          from xml.sax.saxutils import escape
+          package = os.environ["APP_ID"]
+          if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+", package):
+              raise SystemExit("Invalid Android application ID.")
+          name = escape(os.environ["APP_NAME"])
+          root = Path(os.environ["RUNNER_TEMP"]) / "apk-factory-webview"
+          app = root / "app"
+          (app / "src/main/java" / Path(*package.split("."))).mkdir(parents=True, exist_ok=True)
+          (app / "src/main/assets/site").mkdir(parents=True, exist_ok=True)
+          (app / "src/main/res/values").mkdir(parents=True, exist_ok=True)
+          (root / "settings.gradle").write_text(
+              "pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\n"
+              "dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\n"
+              "rootProject.name = 'GeneratedWebViewApp'\ninclude ':app'\n", encoding="utf-8")
+          (root / "build.gradle").write_text(
+              "plugins { id 'com.android.application' version '8.7.3' apply false }\n", encoding="utf-8")
+          (root / "gradle.properties").write_text(
+              "org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8\nandroid.useAndroidX=true\n", encoding="utf-8")
+          (app / "build.gradle").write_text(
+              "plugins { id 'com.android.application' }\n"
+              "android { namespace '" + package + "'; compileSdk 35\n"
+              "  defaultConfig { applicationId '" + package + "'; minSdk 23; targetSdk 35; versionCode 1; versionName '1.0' }\n"
+              "  buildTypes { release { minifyEnabled false } }\n}\n", encoding="utf-8")
+          (app / "src/main/res/values/strings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="app_name">' + name + '</string></resources>\n',
+              encoding="utf-8")
+          (app / "src/main/AndroidManifest.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<manifest xmlns:android="http://schemas.android.com/apk/res/android">'
+              '<uses-permission android:name="android.permission.INTERNET"/>'
+              '<application android:label="@string/app_name" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="true">'
+              '<activity android:name=".MainActivity" android:exported="true">'
+              '<intent-filter><action android:name="android.intent.action.MAIN"/>'
+              '<category android:name="android.intent.category.LAUNCHER"/></intent-filter>'
+              '</activity></application></manifest>\n', encoding="utf-8")
+          java = '''package PACKAGE;
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          public final class MainActivity extends Activity {
+            @Override public void onCreate(Bundle state) {
+              super.onCreate(state);
+              WebView view = new WebView(this);
+              WebSettings settings = view.getSettings();
+              settings.setJavaScriptEnabled(true);
+              settings.setDomStorageEnabled(true);
+              settings.setAllowFileAccess(true);
+              view.setWebViewClient(new WebViewClient());
+              view.setWebChromeClient(new WebChromeClient());
+              setContentView(view);
+              view.loadUrl("file:///android_asset/site/index.html");
+            }
+            @Override public void onBackPressed() {
+              WebView view = (WebView) findViewById(android.R.id.content).getRootView();
+              super.onBackPressed();
+            }
+          }
+          '''.replace("PACKAGE", package)
+          (app / "src/main/java" / Path(*package.split(".")) / "MainActivity.java").write_text(java, encoding="utf-8")
+          print(f"Generated WebView project for {package}")
+          PY
+          mkdir -p "$RUNNER_TEMP/apk-factory-webview/app/src/main/assets/site"
+          tar -C "$PROJECT_DIR" --exclude=.git --exclude=node_modules --exclude=build -cf - . \
+            | tar -C "$RUNNER_TEMP/apk-factory-webview/app/src/main/assets/site" -xf -
+
+      - name: Build APK
+        env:
+          PROJECT_DIR: ${{ steps.validate.outputs.project_dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TASK="assemble$(tr '[:lower:]' '[:upper:]' <<< "${BUILD_VARIANT:0:1}")${BUILD_VARIANT:1}"
+          if [[ "$BUILD_TYPE" == "webview" ]]; then
+            BUILD_DIR="$RUNNER_TEMP/apk-factory-webview"
+          else
+            BUILD_DIR="$PROJECT_DIR"
+          fi
+          cd "$BUILD_DIR"
+          if [[ -f ./gradlew ]]; then
+            chmod +x ./gradlew
+            ./gradlew --no-daemon --stacktrace "$TASK"
+          else
+            gradle --no-daemon --stacktrace "$TASK"
+          fi
+          echo "BUILD_DIR=$BUILD_DIR" >> "$GITHUB_ENV"
+
+      - name: Sign release APK when required
+        if: env.BUILD_VARIANT == 'release'
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/apk-factory-release.jks"
+          if [[ -n "$APK_SIGNING_KEYSTORE_BASE64" ]]; then
+            if [[ -z "$APK_SIGNING_KEY_ALIAS" || -z "$APK_SIGNING_KEY_PASSWORD" || -z "$APK_SIGNING_STORE_PASSWORD" ]]; then
+              echo "::error::All four APK signing secrets must be configured together."
+              exit 1
+            fi
+            printf '%s' "$APK_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE"
+            echo "APK_FACTORY_KEYSTORE=$KEYSTORE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Verify and stage APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          mkdir -p dist
+          mapfile -t APKS < <(find "$BUILD_DIR" -type f -path '*/build/outputs/apk/*/*.apk' -print | sort)
+          if [[ ${#APKS[@]} -eq 0 ]]; then
+            echo "::error::Build completed but no APK was found under build/outputs/apk/."
+            exit 1
+          fi
+          index=0
+          for apk in "${APKS[@]}"; do
+            index=$((index + 1))
+            candidate="$apk"
+            if [[ "$BUILD_VARIANT" == "release" ]] && ! "$BUILD_TOOLS/apksigner" verify "$candidate" >/dev/null 2>&1; then
+              if [[ -z "${APK_FACTORY_KEYSTORE:-}" ]]; then
+                echo "::error::Release APK is unsigned. Configure release signing in the project or add the four APK signing secrets."
+                exit 1
+              fi
+              aligned="$RUNNER_TEMP/aligned-$index.apk"
+              signed="$RUNNER_TEMP/signed-$index.apk"
+              "$BUILD_TOOLS/zipalign" -f -p 4 "$candidate" "$aligned"
+              "$BUILD_TOOLS/apksigner" sign --ks "$APK_FACTORY_KEYSTORE" \
+                --ks-key-alias "$APK_SIGNING_KEY_ALIAS" \
+                --ks-pass env:APK_SIGNING_STORE_PASSWORD \
+                --key-pass env:APK_SIGNING_KEY_PASSWORD \
+                --out "$signed" "$aligned"
+              candidate="$signed"
+            fi
+            "$BUILD_TOOLS/zipalign" -c -v 4 "$candidate"
+            "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$candidate"
+            "$BUILD_TOOLS/aapt" dump badging "$candidate" | head -n 3
+            cp "$candidate" "dist/${ARTIFACT_NAME//[^A-Za-z0-9._-]/_}-$index.apk"
+          done
+          echo "Verified ${#APKS[@]} APK(s)."
+
+      - name: Upload downloadable APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name || 'APK Factory output' }}
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Write build summary
+        if: always()
+        run: |
+          {
+            echo "## Android APK Factory"
+            echo
+            echo "- Source: `$SOURCE_REPOSITORY@$SOURCE_REF`"
+            echo "- Project path: `$PROJECT_PATH`"
+            echo "- Mode: `$BUILD_TYPE`"
+            echo "- Variant: `$BUILD_VARIANT`"
+            echo "- Result: **$([ "$?" -eq 0 ] && echo 'See job status above' || echo 'See job status above')**"
+            echo
+            echo "[Open this run to download the APK artifact](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          } >> "$GITHUB_STEP_SUMMARY"
