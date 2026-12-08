@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>APK Factory Builder</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#101827;color:#f8fafc}
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 48px;max-width:760px;margin-inline:auto}
+header{padding:22px 0 16px}.tag{color:#93c5fd;font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:2rem;margin:.35rem 0}.muted{color:#b8c3d4;line-height:1.55}
+.card{background:#1b2738;border:1px solid #34445b;border-radius:18px;padding:18px;margin:16px 0}
+h2{font-size:1.15rem;margin:0 0 12px}.mode{padding:12px 0;border-top:1px solid #34445b}.mode:first-of-type{border:0}
+.mode b{display:block;margin-bottom:4px}.mode small{color:#b8c3d4;line-height:1.5}
+a.primary{display:block;text-align:center;text-decoration:none;background:#2563eb;color:white;font-weight:700;padding:15px;border-radius:13px;margin-top:14px}
+a.secondary{color:#93c5fd}.warning{border-left:3px solid #f59e0b;padding-left:12px}
+footer{color:#9caec3;font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body>
+<header><div class="tag">Cloud build · Phone friendly</div><h1>Android APK Factory</h1><p class="muted">Choose your project type, open the GitHub build form, and download your APK when the run finishes. The actual build runs in GitHub's cloud.</p></header>
+<section class="card"><h2>Start building</h2><p class="muted">Sign in to GitHub first. The button opens the official workflow form; GitHub requires you to confirm the project and build settings there.</p><a class="primary" href="https://github.com/boo4blue/boo4blue.github.io/actions/workflows/apk-factory.yml">Open APK Builder in GitHub →</a></section>
+<section class="card"><h2>Supported project types</h2>
+<div class="mode"><b>Website (WebView)</b><small>Packages a folder with index.html, CSS, JavaScript and assets into an Android app.</small></div>
+<div class="mode"><b>Android / Gradle</b><small>Builds an existing Android project that produces an APK.</small></div>
+<div class="mode"><b>Godot</b><small>Exports a Godot Android project. Requires an Android export preset named Android and compatible export templates.</small></div>
+<div class="mode"><b>Unity</b><small>Uses Unity's Android build pipeline. Requires a configured Unity license secret and a trusted project in this repository.</small></div>
+<div class="mode"><b>Unreal</b><small>Builds an Unreal Android project after it has been exported to a Gradle project. Full .uproject packaging requires a licensed Unreal Engine runner.</small></div>
+</section>
+<section class="card"><h2>Download your APK</h2><p class="muted">After a successful run, open its Summary or Artifacts section and download <b>APK Factory output</b>. Artifacts are retained for 14 days.</p><a class="secondary" href="https://github.com/boo4blue/boo4blue.github.io/actions">View build history and downloads ↗</a></section>
+<section class="card warning"><h2>One-time setup for advanced builds</h2><p class="muted">Private repositories need the APK_FACTORY_SOURCE_TOKEN repository secret. Release signing needs APK_FACTORY_RELEASE_KEYSTORE_BASE64, APK_FACTORY_RELEASE_STORE_PASSWORD, APK_FACTORY_RELEASE_KEY_ALIAS and APK_FACTORY_RELEASE_KEY_PASSWORD. Unity needs UNITY_LICENSE. Never paste these values into the build form or chat.</p><p class="muted">See the <a class="secondary" href="https://github.com/boo4blue/boo4blue.github.io/blob/main/cloud-pc/apk-factory/README.md">setup guide</a> for safe configuration.</p></section>
+<footer>APK Factory · Builds run on GitHub-hosted runners. This page does not store tokens or signing keys.</footer>
+</body></html>
