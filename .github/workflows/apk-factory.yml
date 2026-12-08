@@ -78,7 +78,7 @@ jobs:
 
     steps:
       - name: Check out source project
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ${{ env.SOURCE_REPOSITORY }}
           ref: ${{ env.SOURCE_REF }}
@@ -275,7 +275,7 @@ jobs:
           echo "Verified ${#APKS[@]} APK(s)."
 
       - name: Upload downloadable APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ inputs.artifact_name || 'APK Factory output' }}
           path: dist/*.apk
