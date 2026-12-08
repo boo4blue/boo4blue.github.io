@@ -1,0 +1,53 @@
+name: Infinite Life validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infinite-life/**"
+      - ".github/workflows/infinite-life-check.yml"
+  pull_request:
+    paths:
+      - "infinite-life/**"
+      - ".github/workflows/infinite-life-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Validate web app assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s infinite-life/index.html
+          test -s infinite-life/manifest.webmanifest
+          test -s infinite-life/sw.js
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          html = Path("infinite-life/index.html").read_text()
+          manifest = json.loads(Path("infinite-life/manifest.webmanifest").read_text())
+          assert "<title>Infinite Life" in html
+          assert 'id="worldCanvas"' in html
+          assert 'id="monthBtn"' in html
+          assert manifest["name"] == "Infinite Life"
+          scripts = []
+          marker = "<script>"
+          rest = html
+          while marker in rest:
+              rest = rest.split(marker, 1)[1]
+              script, rest = rest.split("</script>", 1)
+              if script.strip():
+                  scripts.append(script)
+          assert scripts, "No inline game script found"
+          Path("/tmp/infinite-life-inline.js").write_text("\n".join(scripts))
+          print(f"Validated manifest and extracted {len(scripts)} inline script(s).")
+          PY
+          node --check /tmp/infinite-life-inline.js
+          echo "Infinite Life asset validation passed."
