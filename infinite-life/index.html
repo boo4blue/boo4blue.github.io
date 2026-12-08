@@ -290,7 +290,7 @@ $("modalBody").addEventListener("click",e=>{if(e.target.id==="cancelNew")$("moda
 $("worldCanvas").addEventListener("click",e=>{
  if(view!=="map"||game.player.ageMonths<24){if(view==="map")toast("You need to grow a little before exploring on your own.");return;}
  const rect=e.currentTarget.getBoundingClientRect(),sx=(e.clientX-rect.left)/rect.width*960,sy=(e.clientY-rect.top)/rect.height*600;
- const target=game._visiblePois?.reduce((best,poi)=>{const dx=poi.x-(game.player.worldX??480),dy=poi.y-(game.player.worldY??300);const px=480+dx,py=300+dy;const d=Math.hypot(px-sx,py-sy);return d<best.d?{poi,d}:best;},{d:Infinity});
+ const target=game._visiblePois?.reduce((best,poi)=>{const d=Math.hypot(poi.x-sx,poi.y-sy);return d<best.d?{poi,d}:best;},{d:Infinity});
  const place=target&&target.d<85?target.poi.name:"a new part of "+game.city;
  game.player.worldX=(game.player.worldX??480)+(sx-480);game.player.worldY=(game.player.worldY??300)+(sy-300);
  const cx=Math.floor(game.player.worldX/960),cy=Math.floor(game.player.worldY/600),key=cx+","+cy;
