@@ -407,7 +407,7 @@ jobs:
           {
             echo "## Android APK Factory"
             echo
-            echo "- Variant: `$BUILD_VARIANT`"
+            echo "- Variant: $BUILD_VARIANT"
             echo "- Emulator launch test: completed before artifact upload when this job succeeds"
             echo "- Job status: **${{ job.status }}**"
             echo
