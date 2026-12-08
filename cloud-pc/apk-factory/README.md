@@ -21,7 +21,7 @@ The workflow also runs a smoke build of the included WebView fixture whenever th
 ## Signing
 
 - Debug builds use the Gradle-generated debug keystore and are verified with Android's `apksigner`.
-- Release builds must already be signed by the source Gradle project or have the four repository Actions secrets configured: `APK_SIGNING_KEYSTORE_BASE64`, `APK_SIGNING_KEY_ALIAS`, `APK_SIGNING_KEY_PASSWORD`, and `APK_SIGNING_STORE_PASSWORD`. Never put keystore material or passwords in source files or workflow inputs.
+- Release builds must already be signed by the source Android project. The factory verifies the signature and rejects unsigned release APKs. It deliberately does not expose signing secrets to arbitrary project build scripts.
 - A debug APK and a release APK signed with different keys cannot update each other in place. Android requires the same signing identity for updates.
 
 ## Safety and storage
