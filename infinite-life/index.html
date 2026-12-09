@@ -105,6 +105,7 @@ body.immersive .modal-back{z-index:25}
  <div class="hud-top">
   <div class="hud-chip" id="hudLife">👶 Newborn · Home</div>
   <div class="hud-actions">
+   <button class="hud-icon" id="careBtn" aria-label="Actions">🧸</button>
    <button class="hud-icon" id="inventoryBtn" aria-label="Inventory">🎒</button>
    <button class="hud-icon" id="phoneBtn" aria-label="Phone">📱</button>
    <button class="hud-icon" id="mapBtn" aria-label="Map">🗺️</button>
@@ -526,8 +527,9 @@ function bindMobileControls(){
  });
  $("interactHudBtn").addEventListener("click",interactAhead);
  $("inventoryBtn").addEventListener("click",()=>showModal("Inventory","<p>Your carried items will appear here as you discover and collect them.</p><p><b>Current wallet:</b> $"+(game.player.wallet||0).toLocaleString()+"</p>"));
+ $("careBtn").addEventListener("click",()=>showModal("Actions","<p>Choose an action for your current life stage.</p><div class='modal-actions'><button data-care-action='feed'>🍼 Feed</button><button data-care-action='cuddle'>🤱 Cuddle</button><button data-care-action='sleep'>🌙 Sleep</button><button data-care-action='bath'>🛁 Bath</button><button data-care-action='play'>🧸 Play</button><button data-care-action='look'>👀 Look around</button></div>"));
  $("phoneBtn").addEventListener("click",()=>showModal("Phone","<p>Your phone will become the hub for contacts, messages, banking, jobs, travel and apps as those systems are added.</p><p><b>Current life:</b> "+escapeHtml(game.player.name)+" · "+ageText()+"</p>"));
- $("mapBtn").addEventListener("click",()=>showModal("World map","<p><b>"+escapeHtml(game.city)+"</b> · "+escapeHtml(game.region)+"</p><p>World coordinates: "+Math.floor(game.player.worldX||480)+", "+Math.floor(game.player.worldY||300)+"</p><p>Visited districts: "+((game.visitedChunks||[]).length)+"</p><div class='modal-actions'><button class='primary' id='mapResume'>Return to game</button></div>"));
+ $("mapBtn").addEventListener("click",()=>showModal("World map","<p><b>"+escapeHtml(game.city)+"</b> · "+escapeHtml(game.region)+"</p><p>World coordinates: "+Math.floor(game.player.worldX||480)+", "+Math.floor(game.player.worldY||300)+"</p><p>Visited districts: "+((game.visitedChunks||[]).length)+"</p><div class='modal-actions'><button id='mapHome'>Go home</button><button class='primary' id='mapExplore'>Explore neighborhood</button><button id='mapResume'>Return to game</button></div>"));
  $("fullscreenBtn").addEventListener("click",async()=>{
   try{if(!document.fullscreenElement){document.body.classList.add("immersive");await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
   catch(e){document.body.classList.add("immersive");toast("Immersive layout enabled. Add the game to your home screen for app-like play.");}
@@ -536,7 +538,7 @@ function bindMobileControls(){
   $("fullscreenBtn").textContent=document.fullscreenElement?"⤢":"⛶";
   document.body.classList.toggle("immersive",!!document.fullscreenElement||window.matchMedia("(max-width: 700px)").matches);
  });
- document.addEventListener("click",e=>{if(e.target.id==="mapResume")$("modalBack").classList.remove("show");});
+ document.addEventListener("click",e=>{if(e.target.id==="mapResume")$("modalBack").classList.remove("show");if(e.target.id==="mapExplore"){view="map";$("modalBack").classList.remove("show");render();}if(e.target.id==="mapHome"){view="home";$("modalBack").classList.remove("show");render();}const action=e.target.closest("[data-care-action]");if(action){$("modalBack").classList.remove("show");doAction(action.dataset.careAction);}});
  requestAnimationFrame(moveJoystickFrame);
 }
 function interactAhead(){
