@@ -47,10 +47,13 @@ jobs:
           assert 'geometry.dispose()' in html, "Rebuilt 3D scenes must release GPU geometry"
           assert 'fpBuiltFor!==sceneKey' in html, "Unchanged scenes must not rebuild every render"
           assert 'startJoystickLoop()' in html and 'moveLoopRunning=false' in html, "Joystick loop must stop when idle"
-          ids = set(__import__("re").findall(r'\\bid="([^"]+)"', html))
-          duplicates = [item for item in __import__("re").findall(r'\\bid="([^"]+)"', html) if __import__("re").findall(r'\\bid="'+__import__("re").escape(item)+r'"', html).__len__() > 1]
-          assert not duplicates, f"Duplicate HTML ids: {sorted(set(duplicates))}"
-          referenced = set(__import__("re").findall(r'\\$\\("([A-Za-z][A-Za-z0-9_-]*)"\\)', html))
+          import re
+          from collections import Counter
+          all_ids = re.findall(r'id="([^"]+)"', html)
+          duplicates = sorted(key for key, count in Counter(all_ids).items() if count > 1)
+          assert not duplicates, f"Duplicate HTML ids: {duplicates}"
+          ids = set(all_ids)
+          referenced = set(re.findall(r'\\$\\("([A-Za-z][A-Za-z0-9_-]*)"\\)', html))
           missing = sorted(referenced - ids)
           assert not missing, f"JavaScript references missing element ids: {missing}"
           service_worker = Path("infinite-life/sw.js").read_text()
