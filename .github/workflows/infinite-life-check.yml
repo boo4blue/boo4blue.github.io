@@ -81,4 +81,6 @@ jobs:
           print(f"Validated manifest and extracted {len(scripts)} inline script(s).")
           PY
           node --check /tmp/infinite-life-inline.js
+          node --check infinite-life/sw.js
+          node --check infinite-life/three.min.js
           echo "Infinite Life asset validation passed."
