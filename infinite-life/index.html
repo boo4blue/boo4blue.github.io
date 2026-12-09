@@ -42,16 +42,16 @@ body.immersive .scene-tip{display:none}
 body.immersive .toast{z-index:30;bottom:calc(env(safe-area-inset-bottom) + 112px)}
 .mobile-hud{display:none}
 body.immersive .mobile-hud{display:block;position:fixed;inset:0;z-index:8;pointer-events:none}
-.hud-top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hud-top{z-index:4;position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .hud-chip{padding:7px 11px;border:1px solid #ffffff27;border-radius:13px;background:#0d1b25b8;color:#eff8f2;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 4px 16px #0003}
 .hud-actions{display:flex;gap:7px;pointer-events:auto}
 .hud-icon{width:42px;height:42px;padding:0;border-radius:14px;background:#10212bc9;border:1px solid #ffffff35;font-size:19px;backdrop-filter:blur(10px)}
-.touch-zone{position:absolute;top:22%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
+.touch-zone{z-index:1;position:absolute;top:22%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
 #moveZone{left:0}#lookZone{right:0}
 .joy-base{position:absolute;width:126px;height:126px;border:1px solid #ffffff65;border-radius:50%;background:#0b1a2590;box-shadow:0 4px 22px #0005;transform:translate(-50%,-50%);display:none;pointer-events:none}
 .joy-base:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff24;border-radius:50%}
 .joy-knob{position:absolute;width:54px;height:54px;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#d9f5e8dd,#73b89bdc);border:1px solid #ffffff9c;box-shadow:0 3px 12px #0007}
-.hud-bottom{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.hud-bottom{z-index:4;position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 .control-cluster{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
 .control-btn{min-width:52px;height:52px;padding:5px 8px;border-radius:16px;background:#10212bd1;border:1px solid #ffffff38;backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:19px;box-shadow:0 4px 16px #0004}
 .control-btn small{font-size:9px;line-height:1.1;color:#e3f0e9}
