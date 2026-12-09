@@ -366,7 +366,7 @@ function interactAhead(){
  const side=Math.sin(game.player.heading||0)>=0?1:-1,near=game._visiblePois||[],target=near.filter(x=>x.side===side).sort((a,b)=>a.depth-b.depth)[0]||near.sort((a,b)=>a.depth-b.depth)[0];
  if(target&&target.depth<.72){game.currentBuilding=target.name;view="interior";log("You entered "+target.name+".");save();render();}else toast("Nothing close enough. Walk forward to explore.");
 }
-document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>moveFirstPerson(b.dataset.move)));
+document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>moveFirstPerson(({left:"turnLeft",right:"turnRight"})[b.dataset.move]||b.dataset.move)));
 $("interactBtn").addEventListener("click",interactAhead);
 $("saveBtn").addEventListener("click",()=>{save();toast("Your life has been saved.");});
 $("newLifeBtn").addEventListener("click",()=>showModal("Start a new life?","<p>This creates a completely new random character, family, home and birthplace. Your current life is saved only on this device until you replace it.</p><div class='modal-actions'><button id='cancelNew'>Keep current life</button><button class='primary' id='confirmNew'>Start new life</button></div>"));
@@ -389,9 +389,12 @@ $("worldCanvas").addEventListener("click",e=>{
 });
 document.addEventListener("keydown",e=>{
  if(view!=="map"||game.player.ageMonths<24)return;
- const step=28;let moved=true;
- if(e.key==="ArrowUp"||e.key==="w")game.player.worldY=(game.player.worldY??300)-step;else if(e.key==="ArrowDown"||e.key==="s")game.player.worldY=(game.player.worldY??300)+step;else if(e.key==="ArrowLeft"||e.key==="a")game.player.worldX=(game.player.worldX??480)-step;else if(e.key==="ArrowRight"||e.key==="d")game.player.worldX=(game.player.worldX??480)+step;else moved=false;
- if(moved){e.preventDefault();const cx=Math.floor(game.player.worldX/960),cy=Math.floor(game.player.worldY/600),key=cx+","+cy;if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You discovered a new procedurally generated district.");}render();save();}
+ const k=e.key.toLowerCase();
+ if(k==="w"||k==="arrowup"){e.preventDefault();moveFirstPerson("forward");}
+ else if(k==="s"||k==="arrowdown"){e.preventDefault();moveFirstPerson("back");}
+ else if(k==="a"||k==="arrowleft"){e.preventDefault();moveFirstPerson("turnLeft");}
+ else if(k==="d"||k==="arrowright"){e.preventDefault();moveFirstPerson("turnRight");}
+ else if(k==="e"){e.preventDefault();interactAhead();}
 });
 if(!load())makeLife();else render();
 setInterval(updateNeeds,18000);
