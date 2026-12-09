@@ -1,11 +1,12 @@
-const CACHE = "infinite-life-v4";
+const CACHE = "infinite-life-v5";
 const APP_ROOT = new URL("./", self.registration.scope);
 const APP_INDEX = new URL("index.html", APP_ROOT);
 const APP_MANIFEST = new URL("manifest.webmanifest", APP_ROOT);
+const APP_THREE = new URL("three.min.js", APP_ROOT);
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE).then(cache => cache.addAll([APP_ROOT.href, APP_INDEX.href, APP_MANIFEST.href]))
+    caches.open(CACHE).then(cache => cache.addAll([APP_ROOT.href, APP_INDEX.href, APP_MANIFEST.href, APP_THREE.href]))
   );
   self.skipWaiting();
 });
