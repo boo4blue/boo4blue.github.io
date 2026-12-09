@@ -84,6 +84,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:pan-
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal-back" id="modalBack"><div class="modal"><h2 id="modalTitle">How to play</h2><div id="modalBody"></div><div class="modal-actions"><button class="primary" id="modalClose">Got it</button></div></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
 "use strict";
@@ -207,43 +208,81 @@ function render(){
  $("homeBtn").textContent=view==="interior"?"← Exit building":"⌂ Home";$("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
  renderFamily();renderActions();drawScene();
 }
-function drawScene(){
- const c=$("worldCanvas"),ctx=c.getContext("2d"),w=c.width,h=c.height;
- ctx.clearRect(0,0,w,h);
- if(view==="home")drawFirstPersonHome(ctx,w,h);else if(view==="interior")drawFirstPersonInterior(ctx,w,h);else drawFirstPersonMap(ctx,w,h);
+let fpScene=null,fpCamera=null,fpRenderer=null,fpWorld=null,fpBuiltFor="";
+function fpMat(color,roughness=.9){return new THREE.MeshStandardMaterial({color,roughness});}
+function fpBox(parent,x,y,z,w,h,d,mat){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
 }
-function drawFirstPersonHome(ctx,w,h){
- const sky=ctx.createLinearGradient(0,0,0,h*.62);sky.addColorStop(0,"#9db9bd");sky.addColorStop(1,"#e2d7bf");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.62);ctx.fillStyle="#9a8d79";ctx.fillRect(0,h*.62,w,h*.38);
- ctx.fillStyle="#e9dfca";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w*.82,h*.78);ctx.lineTo(w*.18,h*.78);ctx.closePath();ctx.fill();
- ctx.fillStyle="#c9b99e";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.18,h*.78);ctx.lineTo(w*.18,h*.58);ctx.lineTo(0,h*.22);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(w,0);ctx.lineTo(w*.82,h*.78);ctx.lineTo(w*.82,h*.58);ctx.lineTo(w,h*.22);ctx.closePath();ctx.fill();
- ctx.fillStyle="#86aeb0";ctx.fillRect(w*.12,h*.16,w*.2,h*.2);ctx.strokeStyle="#f8f0dc";ctx.lineWidth=12;ctx.strokeRect(w*.12,h*.16,w*.2,h*.2);
- ctx.fillStyle="#8c6d50";ctx.fillRect(w*.33,h*.47,w*.34,h*.21);ctx.fillStyle="#f2eadb";ctx.fillRect(w*.345,h*.48,w*.31,h*.18);
- ctx.fillStyle="#f0c8ad";ctx.beginPath();ctx.ellipse(w*.5,h*.56,31,24,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle="#344e49";ctx.font="bold 17px system-ui";ctx.fillText("Your view from the crib",22,h-24);
+function initFirstPerson(){
+ const canvas=$("worldCanvas");
+ if(!window.THREE){$("sceneTip").textContent="3D engine could not load. Connect to the internet and refresh.";return false;}
+ if(fpRenderer)return true;
+ fpScene=new THREE.Scene();fpScene.background=new THREE.Color(0x9bbbc8);fpScene.fog=new THREE.Fog(0x9bbbc8,28,115);
+ fpCamera=new THREE.PerspectiveCamera(74,960/600,.08,300);
+ fpRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});fpRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));fpRenderer.setSize(960,600,false);
+ fpRenderer.shadowMap.enabled=true;fpRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ fpScene.add(new THREE.HemisphereLight(0xdcecff,0x65705b,1.55));
+ const sun=new THREE.DirectionalLight(0xffe4bd,2.0);sun.position.set(-18,32,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);fpScene.add(sun);
+ fpWorld=new THREE.Group();fpScene.add(fpWorld);
+ window.addEventListener("resize",resizeFirstPerson);
+ canvas.addEventListener("pointerdown",e=>{canvas.dataset.dragX=e.clientX;canvas.dataset.dragY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
+ canvas.addEventListener("pointermove",e=>{if(!canvas.hasPointerCapture?.(e.pointerId)||view!=="map"||game.player.ageMonths<24)return;const dx=e.clientX-Number(canvas.dataset.dragX||e.clientX);canvas.dataset.dragX=e.clientX;game.player.heading=(game.player.heading||0)-dx*.006;renderFirstPerson();});
+ canvas.addEventListener("wheel",e=>{if(view==="map"){fpCamera.fov=THREE.MathUtils.clamp(fpCamera.fov+e.deltaY*.025,48,88);fpCamera.updateProjectionMatrix();renderFirstPerson();}},{passive:true});
+ return true;
 }
-function drawFirstPersonInterior(ctx,w,h){
- const name=String(game.currentBuilding||"Building");const pal=name.includes("Medical")?["#e9f0ec","#a6c9c3"]:name.includes("Cafe")?["#c9a58c","#765b4d"]:name.includes("School")?["#d6c7a8","#7d9c9b"]:["#d8c6a9","#7e9a8b"];
- ctx.fillStyle="#a9b5a6";ctx.fillRect(0,0,w,h*.52);ctx.fillStyle="#806f5d";ctx.fillRect(0,h*.52,w,h*.48);
- ctx.fillStyle=pal[0];ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w,0);ctx.lineTo(w*.72,h*.72);ctx.lineTo(w*.28,h*.72);ctx.closePath();ctx.fill();
- ctx.fillStyle=pal[1];ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(w*.28,h*.72);ctx.lineTo(w*.28,h*.52);ctx.lineTo(0,h*.22);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(w,0);ctx.lineTo(w*.72,h*.72);ctx.lineTo(w*.72,h*.52);ctx.lineTo(w,h*.22);ctx.closePath();ctx.fill();
- ctx.fillStyle="#547c80";ctx.fillRect(w*.12,h*.18,w*.18,h*.2);ctx.fillRect(w*.7,h*.18,w*.16,h*.2);ctx.fillStyle="#765b48";ctx.fillRect(w*.37,h*.44,w*.27,h*.12);
- ctx.fillStyle="#f3ead8";ctx.font="bold 22px system-ui";ctx.textAlign="center";ctx.fillText(name,w/2,h*.14);ctx.textAlign="left";
+function resizeFirstPerson(){if(!fpRenderer||!fpCamera)return;const r=$("worldCanvas").getBoundingClientRect();if(r.width>0&&r.height>0){fpCamera.aspect=r.width/r.height;fpCamera.updateProjectionMatrix();fpRenderer.setSize(960,600,false);}}
+function buildFirstPersonHome(){
+ const wall=fpMat(0xe8ddc9),side=fpMat(0xc8b99f),floor=fpMat(0x927d68),wood=fpMat(0x795b43),white=fpMat(0xf1e8d8),glass=fpMat(0x78aeb8,.35);
+ fpScene.background.set(0xc4d6d4);fpScene.fog.color.set(0xc4d6d4);
+ fpBox(fpWorld,0,-.12,0,12,.24,12,floor);
+ fpBox(fpWorld,0,2,-5.8,12,4,.25,wall);fpBox(fpWorld,-5.8,2,0,.25,4,12,side);fpBox(fpWorld,5.8,2,0,.25,4,12,side);
+ fpBox(fpWorld,0,4.05,0,12,.18,12,wall);
+ fpBox(fpWorld,-2.5,2.5,-5.62,2.3,1.5,.06,glass);fpBox(fpWorld,0,1.1,-.8,2.4,.35,1.5,wood);
+ fpBox(fpWorld,0,1.35,-.8,2.2,.15,1.35,white);
+ for(let i=-2;i<=2;i++)fpBox(fpWorld,i*.42,1.7,-1.38,.07,.7,.07,wood);
+ fpBox(fpWorld,3.3,1.0,-3.5,1.6,2,.08,wood);fpBox(fpWorld,3.3,2.1,-3.5,1.7,.12,.12,wood);
+ fpCamera.position.set(0,1.22,3.6);fpCamera.rotation.set(0,Math.PI,0);
 }
-function drawFirstPersonMap(ctx,w,h){
- const p=game.player,heading=p.heading||0,wx=p.worldX??480,wy=p.worldY??300;
- const sky=ctx.createLinearGradient(0,0,0,h*.62);sky.addColorStop(0,"#80b7d1");sky.addColorStop(1,"#d5d5bd");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.62);ctx.fillStyle="#7f9c79";ctx.fillRect(0,h*.62,w,h*.38);
- for(let i=0;i<13;i++){const x=i*w/12+Math.sin(i*8+heading)*18,bh=35+(hash2(i,Math.floor(wx/100),game.seed)%65);ctx.fillStyle=i%2?"#788f83":"#6d867b";ctx.fillRect(x,h*.58-bh,45,bh);}
- const vanX=w/2+Math.sin(heading)*w*.22;ctx.fillStyle="#aaa99e";ctx.beginPath();ctx.moveTo(vanX-w*.08,h*.48);ctx.lineTo(vanX+w*.08,h*.48);ctx.lineTo(w*.95,h);ctx.lineTo(w*.05,h);ctx.closePath();ctx.fill();
- ctx.strokeStyle="#e7dfc8";ctx.lineWidth=5;ctx.setLineDash([28,24]);ctx.beginPath();ctx.moveTo(vanX,h*.52);ctx.lineTo(w/2,h);ctx.stroke();ctx.setLineDash([]);
- const types=[["Corner shop","#c9b99a"],["Family home","#d8b78d"],["Medical clinic","#c7d6d2"],["Cafe","#c9a4a0"],["School","#d2b6a0"],["Workshop","#b7a68c"],["Apartment block","#b8c7b1"],["Community center","#c4c4a5"],["Grocery store","#c1d0ae"]];
- const rand=seeded(Math.floor(wx/960),Math.floor(wy/600),game.seed),near=[];
- for(let i=0;i<7;i++){const side=i%2===0?-1:1,depth=.16+rand()*.8,offset=(.15+rand()*.72)*side,type=types[Math.floor(rand()*types.length)],scale=1.5-depth,x=vanX+offset*w*.72+Math.sin(heading+i)*w*.035,bw=(90+rand()*90)*scale,bh=(115+rand()*80)*scale,y=h*.58-depth*h*.19,left=x-bw/2,top=y-bh;
-  ctx.fillStyle="#526d5b";ctx.fillRect(left-5,y-3,bw+10,8);ctx.fillStyle=type[1];ctx.fillRect(left,top,bw,bh);ctx.fillStyle="#806b58";ctx.beginPath();ctx.moveTo(left-8,top+5);ctx.lineTo(left+bw*.5,top-22*scale);ctx.lineTo(left+bw+8,top+5);ctx.closePath();ctx.fill();
-  ctx.fillStyle="#547c80";ctx.fillRect(left+bw*.16,top+bh*.32,bw*.2,bh*.23);ctx.fillRect(left+bw*.64,top+bh*.32,bw*.2,bh*.23);ctx.fillStyle="#f0e9d7";ctx.font=Math.max(10,12*scale)+"px system-ui";ctx.fillText(type[0],left,top-8);near.push({name:type[0],depth,side});
+function buildFirstPersonInterior(){
+ const floor=fpMat(0x887d6a),wall=fpMat(0xd8cbb5),accent=fpMat(0xa8c7bd),wood=fpMat(0x80634c),glass=fpMat(0x79aab0,.3);
+ fpScene.background.set(0xb8c8c5);fpScene.fog.color.set(0xb8c8c5);
+ fpBox(fpWorld,0,-.12,0,14,.24,14,floor);fpBox(fpWorld,0,2,-7,14,4,.2,wall);fpBox(fpWorld,-7,2,0,.2,4,14,accent);fpBox(fpWorld,7,2,0,.2,4,14,accent);
+ fpBox(fpWorld,0,4,0,14,.2,14,wall);
+ for(let x=-4;x<=4;x+=2.5){fpBox(fpWorld,x,1.1,-3,1.5,.16,1.2,wood);fpBox(fpWorld,x,1.65,-3,.12,1,.12,wood);}
+ fpBox(fpWorld,-4,2,-6.86,2,1.5,.06,glass);fpBox(fpWorld,4,2,-6.86,2,1.5,.06,glass);
+ fpCamera.position.set(0,1.68,5.2);fpCamera.rotation.set(0,Math.PI,0);
+}
+function buildFirstPersonNeighborhood(){
+ const ground=fpMat(0x6f916b),road=fpMat(0x555b5c),line=fpMat(0xe5dfc9),sidewalk=fpMat(0xb8b5a6),glass=fpMat(0x719eaa,.32);
+ fpScene.background.set(game.weather==="Clear skies"?0x80b6d1:0x9aaeb0);fpScene.fog.color.copy(fpScene.background);
+ fpBox(fpWorld,0,-.18,0,180,.3,180,ground);
+ fpBox(fpWorld,0,-.02,0,12,.08,180,road);fpBox(fpWorld,-7,-.01,0,2,.12,180,sidewalk);fpBox(fpWorld,7,-.01,0,2,.12,180,sidewalk);
+ for(let z=-80;z<90;z+=12)fpBox(fpWorld,0,.035,z,.18,.02,5,line);
+ const names=["Family home","Corner shop","Medical clinic","Cafe","School","Workshop","Apartment block","Community center","Grocery store"];
+ const colors=[0xd8b78d,0xc9b99a,0xc7d6d2,0xc9a4a0,0xd2b6a0,0xb7a68c,0xb8c7b1,0xc4c4a5,0xc1d0ae];
+ const seed=seeded(Math.floor((game.player.worldX||480)/960),Math.floor((game.player.worldY||300)/600),game.seed);
+ for(let side of [-1,1])for(let z=-65;z<=65;z+=18){
+  const idx=Math.floor(seed()*names.length),height=3+seed()*5,width=5+seed()*3,depth=6+seed()*4,x=side*(10+width/2);
+  const body=fpMat(colors[idx]),roof=fpMat(0x705f50);
+  fpBox(fpWorld,x,height/2,z,width,height,depth,body);fpBox(fpWorld,x,height+.12,z,width+.5,.25,depth+.5,roof);
+  for(let wy=1.3;wy<height-.5;wy+=1.7)for(let wx=-width/2+.9;wx<width/2-.5;wx+=1.8)fpBox(fpWorld,x+wx,wy,z+depth/2+.012,1,.9,.04,glass);
+  fpBox(fpWorld,x,0.8,z+depth/2+.04,1.1,1.6,.08,roof);
+  fpBox(fpWorld,x, height+.5,z+depth/2+.5,Math.min(width,4),.28,.08,fpMat(0xf0e9d7));
  }
- if(p.ageMonths>=24){ctx.fillStyle="#d8ae91";ctx.beginPath();ctx.ellipse(w*.13,h*.94,42,19,-.2,0,Math.PI*2);ctx.ellipse(w*.87,h*.94,42,19,.2,0,Math.PI*2);ctx.fill();}
- ctx.fillStyle="#132a2acc";ctx.fillRect(16,16,250,42);ctx.fillStyle="#f4f1e6";ctx.font="15px system-ui";ctx.fillText("First-person · "+game.region,30,43);game._visiblePois=near;
+ // Street trees, benches and street lamps create recognizable scale and depth.
+ for(let side of [-1,1])for(let z=-60;z<=60;z+=24){
+  fpBox(fpWorld,side*9,1.5,z,.35,3,.35,fpMat(0x70513b));
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),fpMat(0x477b59));crown.position.set(side*9,3.8,z);crown.castShadow=true;fpWorld.add(crown);
+ }
+ fpCamera.position.set((game.player.worldX||480)%18-9,1.68,6);fpCamera.rotation.set(0,game.player.heading||0,0);
 }
+function renderFirstPerson(){
+ if(!initFirstPerson())return;
+ fpWorld.clear();
+ if(view==="home")buildFirstPersonHome();else if(view==="interior")buildFirstPersonInterior();else buildFirstPersonNeighborhood();
+ fpRenderer.render(fpScene,fpCamera);
+}
+function drawScene(){renderFirstPerson();}
 function drawHome(ctx,w,h){
  const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,"#b9cfc4");g.addColorStop(1,"#789a8d");ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  ctx.fillStyle="#e9dfca";ctx.fillRect(30,25,w-60,h-50);
