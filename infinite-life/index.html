@@ -184,7 +184,47 @@ function makeLife(){
 }
 function log(s){if(!game)return;game.journal.unshift({day:game.day,text:s});game.journal=game.journal.slice(0,7);}
 function save(){if(!game)return;try{localStorage.setItem("infinite-life-save-v1",JSON.stringify(game));$("saveLabel").textContent="Saved just now";}catch(e){$("saveLabel").textContent="Save unavailable";}}
-function load(){try{const raw=localStorage.getItem("infinite-life-save-v1");if(raw){game=JSON.parse(raw);game.player=game.player||{};game.player.wallet=Number.isFinite(game.player.wallet)?game.player.wallet:0;game.player.skills=game.player.skills||{learning:0,social:0,fitness:0,creativity:0,work:0};game.player.worldX=Number.isFinite(game.player.worldX)?game.player.worldX:480;game.player.worldY=Number.isFinite(game.player.worldY)?game.player.worldY:300;game.player.heading=Number.isFinite(game.player.heading)?game.player.heading:0;game.visitedChunks=Array.isArray(game.visitedChunks)?game.visitedChunks:[];return true;}}catch(e){}return false;}
+function load(){
+ try{
+  const raw=localStorage.getItem("infinite-life-save-v1");
+  if(!raw)return false;
+  const parsed=JSON.parse(raw);
+  if(!parsed||typeof parsed!=="object"||!parsed.player||typeof parsed.player!=="object")throw new Error("Invalid save structure");
+  game=parsed;
+  const p=game.player;
+  p.name=typeof p.name==="string"&&p.name.trim()?p.name:"Unknown";
+  p.ageMonths=Number.isFinite(p.ageMonths)?Math.max(0,Math.min(720,Math.floor(p.ageMonths))):0;
+  p.wallet=Number.isFinite(p.wallet)?Math.max(0,p.wallet):0;
+  p.worldX=Number.isFinite(p.worldX)?p.worldX:480;
+  p.worldY=Number.isFinite(p.worldY)?p.worldY:300;
+  p.heading=Number.isFinite(p.heading)?p.heading:0;
+  p.cameraYaw=Number.isFinite(p.cameraYaw)?p.cameraYaw:p.heading;
+  p.cameraPitch=Number.isFinite(p.cameraPitch)?Math.max(-.55,Math.min(.42,p.cameraPitch)):0;
+  p.needs=p.needs&&typeof p.needs==="object"?p.needs:{};
+  for(const key of ["hunger","comfort","energy","hygiene","joy"])p.needs[key]=Number.isFinite(p.needs[key])?clamp(p.needs[key]):80;
+  p.skills=p.skills&&typeof p.skills==="object"?p.skills:{};
+  for(const key of ["learning","social","fitness","creativity","work"])p.skills[key]=Number.isFinite(p.skills[key])?Math.max(0,p.skills[key]):0;
+  game.family=Array.isArray(game.family)?game.family:[];
+  game.journal=Array.isArray(game.journal)?game.journal:[];
+  game.visited=Array.isArray(game.visited)?game.visited:[];
+  game.visitedChunks=Array.isArray(game.visitedChunks)?game.visitedChunks:[];
+  game.seed=Number.isFinite(game.seed)?game.seed:int(100000,999999);
+  game.funds=Number.isFinite(game.funds)?Math.max(0,game.funds):0;
+  game.day=Number.isFinite(game.day)?Math.max(1,Math.floor(game.day)):1;
+  game.time=Number.isFinite(game.time)?((Math.floor(game.time)%24)+24)%24:8;
+  game.month=typeof game.month==="string"?game.month:"Spring";
+  game.weather=typeof game.weather==="string"?game.weather:"Cloudy";
+  game.city=typeof game.city==="string"?game.city:"Unknown city";
+  game.region=typeof game.region==="string"?game.region:"Unknown region";
+  game.familyName=typeof game.familyName==="string"?game.familyName:"Family";
+  game.home=typeof game.home==="string"?game.home:"Family home";
+  return true;
+ }catch(e){
+  try{const raw=localStorage.getItem("infinite-life-save-v1");if(raw)localStorage.setItem("infinite-life-save-recovery-v1",raw);}catch(storageError){}
+  game=null;
+  return false;
+ }
+}
 function ageStage(){const m=game.player.ageMonths;if(m<1)return"Newborn";if(m<12)return"Infant";if(m<36)return"Toddler";if(m<72)return"Young child";if(m<144)return"Child";if(m<216)return"Teenager";if(m<360)return"Young adult";if(m<600)return"Adult";return"Older adult";}
 function ageText(){const m=game.player.ageMonths;if(m<12)return m+" month"+(m===1?"":"s");const y=Math.floor(m/12),mo=m%12;return y+" year"+(y===1?"":"s")+(mo?" "+mo+" mo":"");}
 function stageEmoji(){const m=game.player.ageMonths;return m<36?"👶":m<72?"🧒":m<216?"🧑":m<600?"🧑‍💼":"🧓";}
@@ -279,8 +319,8 @@ function initFirstPerson(){
  if(!window.THREE){$("sceneTip").textContent="3D engine could not load. Connect to the internet and refresh.";return false;}
  if(fpRenderer)return true;
  fpScene=new THREE.Scene();fpScene.background=new THREE.Color(0x9bbbc8);fpScene.fog=new THREE.Fog(0x9bbbc8,28,115);
- fpCamera=new THREE.PerspectiveCamera(74,960/600,.08,300);
- fpRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});fpRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));fpRenderer.setSize(960,600,false);
+ fpCamera=new THREE.PerspectiveCamera(74,1,.08,300);
+ fpRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});fpRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
  fpRenderer.shadowMap.enabled=true;fpRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
  fpScene.add(new THREE.HemisphereLight(0xdcecff,0x65705b,1.55));
  const sun=new THREE.DirectionalLight(0xffe4bd,2.0);sun.position.set(-18,32,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);fpScene.add(sun);
@@ -291,7 +331,16 @@ function initFirstPerson(){
  canvas.addEventListener("wheel",e=>{if(view==="map"){fpCamera.fov=THREE.MathUtils.clamp(fpCamera.fov+e.deltaY*.025,48,88);fpCamera.updateProjectionMatrix();renderFirstPerson();}},{passive:true});
  return true;
 }
-function resizeFirstPerson(){if(!fpRenderer||!fpCamera)return;const r=$("worldCanvas").getBoundingClientRect();if(r.width>0&&r.height>0){fpCamera.aspect=r.width/r.height;fpCamera.updateProjectionMatrix();fpRenderer.setSize(960,600,false);}}
+function resizeFirstPerson(){
+ if(!fpRenderer||!fpCamera)return;
+ const r=$("worldCanvas").getBoundingClientRect(),width=Math.max(1,Math.round(r.width)),height=Math.max(1,Math.round(r.height));
+ if(width<2||height<2)return;
+ fpCamera.aspect=width/height;
+ fpCamera.updateProjectionMatrix();
+ fpRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));
+ fpRenderer.setSize(width,height,false);
+ fpRenderer.render(fpScene,fpCamera);
+}
 function buildFirstPersonHome(){
  const wall=fpMat(0xe8ddc9),side=fpMat(0xc8b99f),floor=fpMat(0x927d68),wood=fpMat(0x795b43),white=fpMat(0xf1e8d8),glass=fpMat(0x78aeb8,.35);
  fpScene.background.set(0xc4d6d4);fpScene.fog.color.set(0xc4d6d4);
@@ -324,8 +373,8 @@ function buildFirstPersonNeighborhood(){
  const seed=seeded(Math.floor((game.player.worldX||480)/960),Math.floor((game.player.worldY||300)/600),game.seed);
  for(let side of [-1,1])for(let z=-65;z<=65;z+=18){
   const idx=Math.floor(seed()*names.length),height=3+seed()*5,width=5+seed()*3,depth=6+seed()*4,x=side*(10+width/2);
-  const body=fpMat(colors[idx]),roof=fpMat(0x705f50);
-  fpBox(fpWorld,x,height/2,z,width,height,depth,body);fpBox(fpWorld,x,height+.12,z,width+.5,.25,depth+.5,roof);
+  const body=fpBox(fpWorld,x,height/2,z,width,height,depth,fpMat(colors[idx]));body.userData.buildingName=names[idx];
+  const roof=fpMat(0x705f50);fpBox(fpWorld,x,height+.12,z,width+.5,.25,depth+.5,roof);
   for(let wy=1.3;wy<height-.5;wy+=1.7)for(let wx=-width/2+.9;wx<width/2-.5;wx+=1.8)fpBox(fpWorld,x+wx,wy,z+depth/2+.012,1,.9,.04,glass);
   fpBox(fpWorld,x,0.8,z+depth/2+.04,1.1,1.6,.08,roof);
   fpBox(fpWorld,x, height+.5,z+depth/2+.5,Math.min(width,4),.28,.08,fpMat(0xf0e9d7));
@@ -337,10 +386,38 @@ function buildFirstPersonNeighborhood(){
  }
  const px=(((game.player.worldX||480)%960)/960-.5)*34,pz=-(((game.player.worldY||300)%600)/600-.5)*44;fpCamera.position.set(px,game.player.ageMonths<24?.72:1.68,pz+6);fpCamera.rotation.set(game.player.cameraPitch||0,game.player.cameraYaw??game.player.heading??0,0);
 }
+function disposeFirstPersonWorld(){
+ const geometries=new Set(),materials=new Set();
+ fpWorld.traverse(object=>{
+  if(object.geometry)geometries.add(object.geometry);
+  if(object.material){for(const material of (Array.isArray(object.material)?object.material:[object.material]))materials.add(material);}
+ });
+ geometries.forEach(geometry=>geometry.dispose());
+ materials.forEach(material=>material.dispose());
+ fpWorld.clear();
+}
+function applyFirstPersonCamera(){
+ const p=game.player,eye=p.ageMonths<24?.72:1.68;
+ if(view==="home")fpCamera.position.set(0,eye,3.6);
+ else if(view==="interior")fpCamera.position.set(0,eye,5.2);
+ else{
+  const mod=(value,size)=>((value%size)+size)%size;
+  const wx=mod(p.worldX??480,960),wy=mod(p.worldY??300,600);
+  fpCamera.position.set((wx/960-.5)*34,eye,-((wy/600-.5)*44)+6);
+ }
+ fpCamera.rotation.set(p.cameraPitch||0,p.cameraYaw??p.heading??0,0);
+}
 function renderFirstPerson(){
  if(!initFirstPerson())return;
- fpWorld.clear();
- if(view==="home")buildFirstPersonHome();else if(view==="interior")buildFirstPersonInterior();else buildFirstPersonNeighborhood();
+ const p=game.player,chunkKey=view==="map"?Math.floor((p.worldX??480)/960)+","+Math.floor((p.worldY??300)/600):"";
+ const sceneKey=view+"|"+(view==="interior"?(game.currentBuilding||""):"")+"|"+chunkKey;
+ if(fpBuiltFor!==sceneKey){
+  disposeFirstPersonWorld();
+  if(view==="home")buildFirstPersonHome();else if(view==="interior")buildFirstPersonInterior();else buildFirstPersonNeighborhood();
+  fpBuiltFor=sceneKey;
+ }
+ applyFirstPersonCamera();
+ resizeFirstPerson();
  fpRenderer.render(fpScene,fpCamera);
 }
 function drawScene(){renderFirstPerson();}
@@ -464,12 +541,8 @@ function moveFirstPerson(dir){
 let joystickVector={x:0,y:0},joystickPointer=null,lookPointer=null,sprintHeld=false,jumpUntil=0,lastMoveFrame=0,lastMoveSave=0;
 function updateCameraFromPlayer(){
  if(!fpCamera||!fpRenderer)return;
- const p=game.player,wx=((p.worldX??480)%960),wy=((p.worldY??300)%600);
- fpCamera.position.x=(wx/960-.5)*34;
- fpCamera.position.z=-((wy/600-.5)*44)+6;
- fpCamera.rotation.set(p.cameraPitch||0,p.cameraYaw??p.heading??0,0);
- if(Date.now()<jumpUntil)fpCamera.position.y=(p.ageMonths<24?.72:1.68)+Math.sin((jumpUntil-Date.now())/360*Math.PI)*.28;
- else fpCamera.position.y=p.ageMonths<24?.72:1.68;
+ renderFirstPerson();
+ if(Date.now()<jumpUntil)fpCamera.position.y+=(Math.sin((jumpUntil-Date.now())/360*Math.PI)*.28);
  fpRenderer.render(fpScene,fpCamera);
 }
 function moveJoystickFrame(now){
@@ -487,8 +560,11 @@ function moveJoystickFrame(now){
    if(now-lastMoveSave>1000){save();lastMoveSave=now;}
   }
  }
- lastMoveFrame=now;requestAnimationFrame(moveJoystickFrame);
+ if(joystickPointer!==null){lastMoveFrame=now;requestAnimationFrame(moveJoystickFrame);}
+ else{lastMoveFrame=0;moveLoopRunning=false;}
 }
+let moveLoopRunning=false;
+function startJoystickLoop(){if(moveLoopRunning)return;moveLoopRunning=true;lastMoveFrame=0;requestAnimationFrame(moveJoystickFrame);}
 function bindMobileControls(){
  const moveZone=$("moveZone"),lookZone=$("lookZone"),base=$("joyBase"),knob=$("joyKnob");
  const setJoystick=(e)=>{
@@ -498,7 +574,7 @@ function bindMobileControls(){
  };
  moveZone.addEventListener("pointerdown",e=>{
   if(joystickPointer!==null)return;
-  joystickPointer=e.pointerId;moveZone.setPointerCapture(e.pointerId);
+  joystickPointer=e.pointerId;moveZone.setPointerCapture(e.pointerId);startJoystickLoop();
   base.style.display="block";const zoneRect=moveZone.getBoundingClientRect();base.style.left=(e.clientX-zoneRect.left)+"px";base.style.top=(e.clientY-zoneRect.top)+"px";
   setJoystick(e);
   if(view!=="map"||game.player.ageMonths<24)toast("You can look around now. Walking unlocks as you grow.");
@@ -506,7 +582,7 @@ function bindMobileControls(){
  moveZone.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer)setJoystick(e);});
  const releaseMove=e=>{if(e.pointerId!==joystickPointer)return;joystickPointer=null;joystickVector={x:0,y:0};base.style.display="none";knob.style.transform="translate(-50%,-50%)";};
  moveZone.addEventListener("pointerup",releaseMove);moveZone.addEventListener("pointercancel",releaseMove);
- lookZone.addEventListener("pointerdown",e=>{lookPointer=e.pointerId;lookZone.setPointerCapture(e.pointerId);lookZone.dataset.x=e.clientX;lookZone.dataset.y=e.clientY;});
+ lookZone.addEventListener("pointerdown",e=>{if(lookPointer!==null)return;lookPointer=e.pointerId;lookZone.setPointerCapture(e.pointerId);lookZone.dataset.x=e.clientX;lookZone.dataset.y=e.clientY;});
  lookZone.addEventListener("pointermove",e=>{
   if(e.pointerId!==lookPointer)return;
   const dx=e.clientX-Number(lookZone.dataset.x||e.clientX),dy=e.clientY-Number(lookZone.dataset.y||e.clientY);
@@ -517,7 +593,7 @@ function bindMobileControls(){
   if(view==="map")game.player.heading=game.player.cameraYaw;
   updateCameraFromPlayer();
  });
- const releaseLook=e=>{if(e.pointerId===lookPointer)lookPointer=null;};
+ const releaseLook=e=>{if(e.pointerId===lookPointer){lookPointer=null;save();}};
  lookZone.addEventListener("pointerup",releaseLook);lookZone.addEventListener("pointercancel",releaseLook);
  $("sprintBtn").addEventListener("pointerdown",()=>{sprintHeld=true;$("sprintBtn").classList.add("active");});
  ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprintBtn").addEventListener(ev,()=>{sprintHeld=false;$("sprintBtn").classList.remove("active");}));
@@ -539,7 +615,6 @@ function bindMobileControls(){
   document.body.classList.toggle("immersive",!!document.fullscreenElement||window.matchMedia("(max-width: 700px)").matches);
  });
  document.addEventListener("click",e=>{if(e.target.id==="mapResume")$("modalBack").classList.remove("show");if(e.target.id==="mapExplore"){view="map";$("modalBack").classList.remove("show");render();}if(e.target.id==="mapHome"){view="home";$("modalBack").classList.remove("show");render();}const action=e.target.closest("[data-care-action]");if(action){$("modalBack").classList.remove("show");doAction(action.dataset.careAction);}});
- requestAnimationFrame(moveJoystickFrame);
 }
 function interactAhead(){
  if(view==="home"){doAction("look");return;}
@@ -555,6 +630,7 @@ $("interactBtn").addEventListener("click",interactAhead);
 bindMobileControls();
 if(window.matchMedia("(max-width: 700px)").matches)document.body.classList.add("immersive");
 window.addEventListener("orientationchange",()=>setTimeout(resizeFirstPerson,180));
+if(window.visualViewport)window.visualViewport.addEventListener("resize",resizeFirstPerson);
 
 $("saveBtn").addEventListener("click",()=>{save();toast("Your life has been saved.");});
 $("newLifeBtn").addEventListener("click",()=>showModal("Start a new life?","<p>This creates a completely new random character, family, home and birthplace. Your current life is saved only on this device until you replace it.</p><div class='modal-actions'><button id='cancelNew'>Keep current life</button><button class='primary' id='confirmNew'>Start new life</button></div>"));
