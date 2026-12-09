@@ -28,6 +28,8 @@ jobs:
           test -s infinite-life/index.html
           test -s infinite-life/manifest.webmanifest
           test -s infinite-life/sw.js
+          test -s infinite-life/three.min.js
+          test -s infinite-life/THREE-LICENSE.txt
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -37,6 +39,8 @@ jobs:
           assert 'id="worldCanvas"' in html
           assert 'id="monthBtn"' in html
           assert manifest["name"] == "Infinite Life"
+          assert '<script src="./three.min.js"></script>' in html, "Three.js must be loaded locally for offline play"
+          assert 'https://cdnjs.cloudflare.com/ajax/libs/three.js' not in html, "No runtime CDN dependency should remain"
           assert 'id="mobileHud"' in html
           assert 'id="moveZone"' in html and 'id="lookZone"' in html
           assert 'infinite-life-save-v1' in html, "Existing save key must remain compatible"
@@ -60,7 +64,8 @@ jobs:
           missing = sorted(referenced - ids)
           assert not missing, f"JavaScript references missing element ids: {missing}"
           service_worker = Path("infinite-life/sw.js").read_text()
-          assert 'infinite-life-v4' in service_worker
+          assert 'infinite-life-v5' in service_worker
+          assert 'APP_THREE.href' in service_worker
           assert 'if (url.origin !== self.location.origin) return;' in service_worker
           assert 'caches.match("./index.html")' not in service_worker, "Do not return HTML for failed asset requests"
           scripts = []
