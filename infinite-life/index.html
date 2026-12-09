@@ -398,7 +398,7 @@ $("neighborhoodBtn").addEventListener("click",()=>{view="map";render();});
 function moveFirstPerson(dir){
  if(view!=="map"||game.player.ageMonths<24){toast("Grow up a little before walking around.");return;}
  const p=game.player,a=p.heading||0,step=34;
- if(dir==="turnLeft")p.heading=a+.16;else if(dir==="turnRight")p.heading=a-.16;
+ if(dir==="turnLeft"){p.heading=a+.16;p.cameraYaw=p.heading;}else if(dir==="turnRight"){p.heading=a-.16;p.cameraYaw=p.heading;}
  else{const f=dir==="forward"?1:dir==="back"?-1:0,st=dir==="left"?-1:dir==="right"?1:0;p.worldX=(p.worldX??480)-Math.sin(a)*step*f+Math.cos(a)*step*st;p.worldY=(p.worldY??300)+Math.cos(a)*step*f+Math.sin(a)*step*st;p.needs.energy=clamp(p.needs.energy-1);}
  const key=Math.floor(p.worldX/960)+","+Math.floor(p.worldY/600);if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You discovered a new procedurally generated district.");}save();render();
 }
