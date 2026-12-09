@@ -375,17 +375,8 @@ $("modalClose").addEventListener("click",()=>$("modalBack").classList.remove("sh
 $("modalBack").addEventListener("click",e=>{if(e.target===$("modalBack"))$("modalBack").classList.remove("show");});
 $("modalBody").addEventListener("click",e=>{if(e.target.id==="cancelNew")$("modalBack").classList.remove("show");if(e.target.id==="confirmNew"){$("modalBack").classList.remove("show");makeLife();toast("A brand-new life has begun.");}});
 $("worldCanvas").addEventListener("click",e=>{
- const rect=e.currentTarget.getBoundingClientRect(),sx=(e.clientX-rect.left)/rect.width*960,sy=(e.clientY-rect.top)/rect.height*600;
- if(view==="interior"){const object=sx<320?"a seating area":sx<600?"a counter or table":"a shared room";log("You inspected "+object+" inside "+game.currentBuilding+".");game.player.needs.joy=clamp(game.player.needs.joy+3);save();render();return;}
- if(view!=="map"||game.player.ageMonths<24){if(view==="map")toast("You need to grow a little before exploring on your own.");return;}
- const target=game._visiblePois?.reduce((best,poi)=>{const d=Math.hypot(poi.x-sx,poi.y-sy);return d<best.d?{poi,d}:best;},{d:Infinity});
- if(target&&target.d<85){game.currentBuilding=target.poi.name;view="interior";log("You entered "+target.poi.name+". The interior was generated for this location.");save();render();return;}
- const place="a new part of "+game.city;
- game.player.worldX=(game.player.worldX??480)+(sx-480);game.player.worldY=(game.player.worldY??300)+(sy-300);
- const cx=Math.floor(game.player.worldX/960),cy=Math.floor(game.player.worldY/600),key=cx+","+cy;
- if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You entered a newly generated district: "+place+".");}else log("You explored "+place+".");
- if(!game.visited.includes(place))game.visited.push(place);
- game.player.needs.energy=clamp(game.player.needs.energy-3);game.player.needs.joy=clamp(game.player.needs.joy+4);save();render();
+ if(view==="map"&&game.player.ageMonths>=24)interactAhead();
+ else if(view==="interior")interactAhead();
 });
 document.addEventListener("keydown",e=>{
  if(view!=="map"||game.player.ageMonths<24)return;
