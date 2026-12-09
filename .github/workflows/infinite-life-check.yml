@@ -47,6 +47,9 @@ jobs:
           assert 'geometry.dispose()' in html, "Rebuilt 3D scenes must release GPU geometry"
           assert 'fpBuiltFor!==sceneKey' in html, "Unchanged scenes must not rebuild every render"
           assert 'startJoystickLoop()' in html and 'moveLoopRunning=false' in html, "Joystick loop must stop when idle"
+          assert 'p.ageMonths>=720' not in html, "The life simulator must not hard-stop aging at 60 years"
+          assert 'Number.MAX_SAFE_INTEGER' in html, "Age progression must have a safe numeric boundary, not a gameplay age cap"
+          assert '(view==="map"?game.weather:"")' in html, "Outdoor weather changes must refresh the rendered sky"
           import re
           from collections import Counter
           all_ids = re.findall(r'id="([^"]+)"', html)
