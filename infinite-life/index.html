@@ -193,7 +193,7 @@ function load(){
   game=parsed;
   const p=game.player;
   p.name=typeof p.name==="string"&&p.name.trim()?p.name:"Unknown";
-  p.ageMonths=Number.isFinite(p.ageMonths)?Math.max(0,Math.min(720,Math.floor(p.ageMonths))):0;
+  p.ageMonths=Number.isFinite(p.ageMonths)?Math.max(0,Math.min(Number.MAX_SAFE_INTEGER-1,Math.floor(p.ageMonths))):0;
   p.wallet=Number.isFinite(p.wallet)?Math.max(0,p.wallet):0;
   p.worldX=Number.isFinite(p.worldX)?p.worldX:480;
   p.worldY=Number.isFinite(p.worldY)?p.worldY:300;
@@ -239,7 +239,7 @@ function updateNeeds(){
  save();render();
 }
 function advanceMonth(){
- const old=ageStage();game.player.ageMonths++;game.day+=30;game.time=8;
+ const old=ageStage();game.player.ageMonths=Math.min(Number.MAX_SAFE_INTEGER,game.player.ageMonths+1);game.day+=30;game.time=8;
  game.player.needs.energy=clamp(game.player.needs.energy+15);game.player.needs.joy=clamp(game.player.needs.joy+8);
  const now=ageStage();
  if(old!==now){log("You reached a new life stage: "+now+". New activities are becoming possible.");toast("Growing up: "+now+"!");}
@@ -298,7 +298,7 @@ function render(){
  setStat("hunger",n.hunger);setStat("comfort",n.comfort);setStat("energy",n.energy);setStat("hygiene",n.hygiene);setStat("joy",n.joy);
  $("moneyLabel").textContent="$"+game.funds.toLocaleString()+" · Personal: $"+(p.wallet||0).toLocaleString();$("homeLabel").textContent=game.home;$("personalityLabel").textContent=p.personality;$("birthplaceLabel").textContent=game.city;
  $("birthTitle").textContent=p.name+" was born into the "+game.familyName+" family";$("birthDesc").textContent="A "+game.wealth+" household in "+game.city+". Every month changes your story.";
- $("monthBtn").textContent="Grow one month →";$("monthBtn").disabled=p.ageMonths>=720;
+ $("monthBtn").textContent="Grow one month →";$("monthBtn").disabled=p.ageMonths>=Number.MAX_SAFE_INTEGER;
  $("journal").innerHTML=game.journal.map(j=>'<div class="log-item"><b>Day '+j.day+':</b> '+escapeHtml(j.text)+'</div>').join("");
  $("sceneTitle").textContent=view==="home"?"Your family home":view==="interior"?(game.currentBuilding||"Building interior"):game.city+" neighborhood";
  $("sceneSubtitle").textContent=view==="home"?"A safe place to begin":"A small part of a much bigger world";
@@ -370,7 +370,7 @@ function buildFirstPersonNeighborhood(){
  for(let z=-80;z<90;z+=12)fpBox(fpWorld,0,.035,z,.18,.02,5,line);
  const names=["Family home","Corner shop","Medical clinic","Cafe","School","Workshop","Apartment block","Community center","Grocery store"];
  const colors=[0xd8b78d,0xc9b99a,0xc7d6d2,0xc9a4a0,0xd2b6a0,0xb7a68c,0xb8c7b1,0xc4c4a5,0xc1d0ae];
- const seed=seeded(Math.floor((game.player.worldX||480)/960),Math.floor((game.player.worldY||300)/600),game.seed);
+ const seed=seeded(Math.floor((game.player.worldX??480)/960),Math.floor((game.player.worldY??300)/600),game.seed);
  for(let side of [-1,1])for(let z=-65;z<=65;z+=18){
   const idx=Math.floor(seed()*names.length),height=3+seed()*5,width=5+seed()*3,depth=6+seed()*4,x=side*(10+width/2);
   const body=fpBox(fpWorld,x,height/2,z,width,height,depth,fpMat(colors[idx]));body.userData.buildingName=names[idx];
@@ -411,7 +411,7 @@ function applyFirstPersonCamera(){
 function renderFirstPerson(){
  if(!initFirstPerson())return;
  const p=game.player,chunkKey=view==="map"?Math.floor((p.worldX??480)/960)+","+Math.floor((p.worldY??300)/600):"";
- const sceneKey=view+"|"+game.seed+"|"+(view==="interior"?(game.currentBuilding||""):"")+"|"+chunkKey;
+ const sceneKey=view+"|"+game.seed+"|"+(view==="interior"?(game.currentBuilding||""):"")+"|"+(view==="map"?game.weather:"")+"|"+chunkKey;
  if(fpBuiltFor!==sceneKey){
   disposeFirstPersonWorld();
   if(view==="home")buildFirstPersonHome();else if(view==="interior")buildFirstPersonInterior();else buildFirstPersonNeighborhood();
