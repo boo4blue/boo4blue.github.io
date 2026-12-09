@@ -208,7 +208,7 @@ function render(){
  $("homeBtn").textContent=view==="interior"?"← Exit building":"⌂ Home";$("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
  renderFamily();renderActions();drawScene();
 }
-let fpScene=null,fpCamera=null,fpRenderer=null,fpWorld=null,fpBuiltFor="";
+let fpScene=null,fpCamera=null,fpRenderer=null,fpWorld=null,fpRaycaster=null,fpBuiltFor="";
 function fpMat(color,roughness=.9){return new THREE.MeshStandardMaterial({color,roughness});}
 function fpBox(parent,x,y,z,w,h,d,mat){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;
@@ -223,7 +223,7 @@ function initFirstPerson(){
  fpRenderer.shadowMap.enabled=true;fpRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
  fpScene.add(new THREE.HemisphereLight(0xdcecff,0x65705b,1.55));
  const sun=new THREE.DirectionalLight(0xffe4bd,2.0);sun.position.set(-18,32,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);fpScene.add(sun);
- fpWorld=new THREE.Group();fpScene.add(fpWorld);
+ fpWorld=new THREE.Group();fpScene.add(fpWorld);fpRaycaster=new THREE.Raycaster();
  window.addEventListener("resize",resizeFirstPerson);
  canvas.addEventListener("pointerdown",e=>{canvas.dataset.dragX=e.clientX;canvas.dataset.dragY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
  canvas.addEventListener("pointermove",e=>{if(!canvas.hasPointerCapture?.(e.pointerId)||view!=="map"||game.player.ageMonths<24)return;const dx=e.clientX-Number(canvas.dataset.dragX||e.clientX);canvas.dataset.dragX=e.clientX;game.player.heading=(game.player.heading||0)-dx*.006;renderFirstPerson();});
@@ -274,7 +274,7 @@ function buildFirstPersonNeighborhood(){
   fpBox(fpWorld,side*9,1.5,z,.35,3,.35,fpMat(0x70513b));
   const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,8,6),fpMat(0x477b59));crown.position.set(side*9,3.8,z);crown.castShadow=true;fpWorld.add(crown);
  }
- fpCamera.position.set((game.player.worldX||480)%18-9,1.68,6);fpCamera.rotation.set(0,game.player.heading||0,0);
+ const px=(((game.player.worldX||480)%960)/960-.5)*34,pz=-(((game.player.worldY||300)%600)/600-.5)*44;fpCamera.position.set(px,1.68,pz+6);fpCamera.rotation.set(0,game.player.heading||0,0);
 }
 function renderFirstPerson(){
  if(!initFirstPerson())return;
@@ -395,15 +395,19 @@ $("neighborhoodBtn").addEventListener("click",()=>{view="map";render();});
 
 function moveFirstPerson(dir){
  if(view!=="map"||game.player.ageMonths<24){toast("Grow up a little before walking around.");return;}
- const p=game.player,a=p.heading||0,step=42;
- if(dir==="turnLeft")p.heading=a-.22;else if(dir==="turnRight")p.heading=a+.22;
- else{const f=dir==="forward"?1:dir==="back"?-1:0,st=dir==="left"?-1:dir==="right"?1:0;p.worldX=(p.worldX??480)+Math.sin(a)*step*f+Math.cos(a)*step*st;p.worldY=(p.worldY??300)-Math.cos(a)*step*f+Math.sin(a)*step*st;p.needs.energy=clamp(p.needs.energy-1);}
+ const p=game.player,a=p.heading||0,step=34;
+ if(dir==="turnLeft")p.heading=a+.16;else if(dir==="turnRight")p.heading=a-.16;
+ else{const f=dir==="forward"?1:dir==="back"?-1:0,st=dir==="left"?-1:dir==="right"?1:0;p.worldX=(p.worldX??480)-Math.sin(a)*step*f+Math.cos(a)*step*st;p.worldY=(p.worldY??300)+Math.cos(a)*step*f+Math.sin(a)*step*st;p.needs.energy=clamp(p.needs.energy-1);}
  const key=Math.floor(p.worldX/960)+","+Math.floor(p.worldY/600);if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You discovered a new procedurally generated district.");}save();render();
 }
 function interactAhead(){
- if(view==="home"){doAction("look");return;}if(view==="interior"){log("You looked around "+game.currentBuilding+".");game.player.needs.joy=clamp(game.player.needs.joy+3);save();render();return;}
- const side=Math.sin(game.player.heading||0)>=0?1:-1,near=game._visiblePois||[],target=near.filter(x=>x.side===side).sort((a,b)=>a.depth-b.depth)[0]||near.sort((a,b)=>a.depth-b.depth)[0];
- if(target&&target.depth<.72){game.currentBuilding=target.name;view="interior";log("You entered "+target.name+".");save();render();}else toast("Nothing close enough. Walk forward to explore.");
+ if(view==="home"){doAction("look");return;}
+ if(view==="interior"){log("You looked around "+game.currentBuilding+".");game.player.needs.joy=clamp(game.player.needs.joy+3);save();render();return;}
+ if(!fpCamera||!fpRaycaster){toast("3D scene is still loading.");return;}
+ fpRaycaster.setFromCamera(new THREE.Vector2(0,0),fpCamera);
+ const hits=fpRaycaster.intersectObjects(fpWorld.children,true),target=hits.find(h=>h.object.userData.buildingName);
+ if(target){game.currentBuilding=target.object.userData.buildingName;view="interior";log("You entered "+game.currentBuilding+".");save();render();}
+ else toast("Look directly at a nearby building and interact.");
 }
 document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>moveFirstPerson(({left:"turnLeft",right:"turnRight"})[b.dataset.move]||b.dataset.move)));
 $("interactBtn").addEventListener("click",interactAhead);
