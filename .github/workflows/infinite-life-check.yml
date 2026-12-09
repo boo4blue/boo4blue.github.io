@@ -37,6 +37,26 @@ jobs:
           assert 'id="worldCanvas"' in html
           assert 'id="monthBtn"' in html
           assert manifest["name"] == "Infinite Life"
+          assert 'id="mobileHud"' in html
+          assert 'id="moveZone"' in html and 'id="lookZone"' in html
+          assert 'infinite-life-save-v1' in html, "Existing save key must remain compatible"
+          assert 'infinite-life-save-recovery-v1' in html, "Corrupt saves must be backed up before recovery"
+          assert 'fpRenderer.setSize(width,height,false)' in html, "Renderer must use the real viewport size"
+          assert 'fpRenderer.setSize(960,600,false)' not in html, "Fixed renderer dimensions cause mobile scaling bugs"
+          assert 'body.userData.buildingName=names[idx]' in html, "3D buildings must expose interaction targets"
+          assert 'geometry.dispose()' in html, "Rebuilt 3D scenes must release GPU geometry"
+          assert 'fpBuiltFor!==sceneKey' in html, "Unchanged scenes must not rebuild every render"
+          assert 'startJoystickLoop()' in html and 'moveLoopRunning=false' in html, "Joystick loop must stop when idle"
+          ids = set(__import__("re").findall(r'\\bid="([^"]+)"', html))
+          duplicates = [item for item in __import__("re").findall(r'\\bid="([^"]+)"', html) if __import__("re").findall(r'\\bid="'+__import__("re").escape(item)+r'"', html).__len__() > 1]
+          assert not duplicates, f"Duplicate HTML ids: {sorted(set(duplicates))}"
+          referenced = set(__import__("re").findall(r'\\$\\("([A-Za-z][A-Za-z0-9_-]*)"\\)', html))
+          missing = sorted(referenced - ids)
+          assert not missing, f"JavaScript references missing element ids: {missing}"
+          service_worker = Path("infinite-life/sw.js").read_text()
+          assert 'infinite-life-v4' in service_worker
+          assert 'if (url.origin !== self.location.origin) return;' in service_worker
+          assert 'caches.match("./index.html")' not in service_worker, "Do not return HTML for failed asset requests"
           scripts = []
           marker = "<script>"
           rest = html
