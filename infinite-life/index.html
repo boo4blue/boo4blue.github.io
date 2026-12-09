@@ -460,7 +460,7 @@ function moveFirstPerson(dir){
  else{const f=dir==="forward"?1:dir==="back"?-1:0,st=dir==="left"?-1:dir==="right"?1:0;p.worldX=(p.worldX??480)-Math.sin(a)*step*f+Math.cos(a)*step*st;p.worldY=(p.worldY??300)+Math.cos(a)*step*f+Math.sin(a)*step*st;p.needs.energy=clamp(p.needs.energy-1);}
  const key=Math.floor(p.worldX/960)+","+Math.floor(p.worldY/600);if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You discovered a new procedurally generated district.");}save();render();
 }
-let joystickVector={x:0,y:0},joystickPointer=null,lookPointer=null,sprintHeld=false,jumpUntil=0,lastMoveFrame=0;
+let joystickVector={x:0,y:0},joystickPointer=null,lookPointer=null,sprintHeld=false,jumpUntil=0,lastMoveFrame=0,lastMoveSave=0;
 function updateCameraFromPlayer(){
  if(!fpCamera||!fpRenderer)return;
  const p=game.player,wx=((p.worldX??480)%960),wy=((p.worldY??300)%600);
@@ -483,6 +483,7 @@ function moveJoystickFrame(now){
    if(!game.visitedChunks)game.visitedChunks=[];
    if(!game.visitedChunks.includes(chunk)){game.visitedChunks.push(chunk);log("You discovered a new procedurally generated district.");}
    updateCameraFromPlayer();
+   if(now-lastMoveSave>1000){save();lastMoveSave=now;}
   }
  }
  lastMoveFrame=now;requestAnimationFrame(moveJoystickFrame);
@@ -528,10 +529,13 @@ function bindMobileControls(){
  $("phoneBtn").addEventListener("click",()=>showModal("Phone","<p>Your phone will become the hub for contacts, messages, banking, jobs, travel and apps as those systems are added.</p><p><b>Current life:</b> "+escapeHtml(game.player.name)+" · "+ageText()+"</p>"));
  $("mapBtn").addEventListener("click",()=>showModal("World map","<p><b>"+escapeHtml(game.city)+"</b> · "+escapeHtml(game.region)+"</p><p>World coordinates: "+Math.floor(game.player.worldX||480)+", "+Math.floor(game.player.worldY||300)+"</p><p>Visited districts: "+((game.visitedChunks||[]).length)+"</p><div class='modal-actions'><button class='primary' id='mapResume'>Return to game</button></div>"));
  $("fullscreenBtn").addEventListener("click",async()=>{
-  try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
-  catch(e){toast("Use your browser's menu to add Infinite Life to your home screen for app-like play.");}
+  try{if(!document.fullscreenElement){document.body.classList.add("immersive");await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
+  catch(e){document.body.classList.add("immersive");toast("Immersive layout enabled. Add the game to your home screen for app-like play.");}
  });
- document.addEventListener("fullscreenchange",()=>{$("fullscreenBtn").textContent=document.fullscreenElement?"⤢":"⛶";});
+ document.addEventListener("fullscreenchange",()=>{
+  $("fullscreenBtn").textContent=document.fullscreenElement?"⤢":"⛶";
+  document.body.classList.toggle("immersive",!!document.fullscreenElement||window.matchMedia("(max-width: 700px)").matches);
+ });
  document.addEventListener("click",e=>{if(e.target.id==="mapResume")$("modalBack").classList.remove("show");});
  requestAnimationFrame(moveJoystickFrame);
 }
