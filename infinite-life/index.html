@@ -29,6 +29,41 @@ button:hover{background:#2d4856;border-color:#557482}button:active{transform:sca
 .center{min-width:0}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.scene-head h2{font-size:17px;margin:0}.scene-head small{color:var(--muted)}
 .scene-wrap{position:relative;overflow:hidden;border-radius:18px;border:1px solid #35505c;background:#233b42;box-shadow:0 15px 40px #07121b77}.scene-wrap:after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border:1px solid #f7f4dfb8;border-radius:50%;box-shadow:0 0 3px #10212b;pointer-events:none}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none;user-select:none;-webkit-user-select:none}
+/* Immersive mobile first-person controls */
+body.immersive{overflow:hidden;min-height:100dvh}
+body.immersive .app{max-width:none;padding:0;margin:0;width:100%;height:100dvh}
+body.immersive .topbar,body.immersive .statusline,body.immersive .birth-card,body.immersive .left,body.immersive .right,body.immersive .scene-head,body.immersive .scene-controls,body.immersive .actions{display:none!important}
+body.immersive .layout,body.immersive .center{display:block;width:100%;height:100%;margin:0}
+body.immersive .scene-wrap{position:fixed;inset:0;width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none;z-index:0}
+body.immersive .scene-wrap canvas{width:100%;height:100%;aspect-ratio:auto;display:block;touch-action:none}
+body.immersive .scene-wrap:after{z-index:2}
+body.immersive .scene-label{top:calc(env(safe-area-inset-top) + 10px);left:12px;z-index:5;background:#10212b99}
+body.immersive .scene-tip{display:none}
+body.immersive .toast{z-index:30;bottom:calc(env(safe-area-inset-bottom) + 112px)}
+.mobile-hud{display:none}
+body.immersive .mobile-hud{display:block;position:fixed;inset:0;z-index:8;pointer-events:none}
+.hud-top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hud-chip{padding:7px 11px;border:1px solid #ffffff27;border-radius:13px;background:#0d1b25b8;color:#eff8f2;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 4px 16px #0003}
+.hud-actions{display:flex;gap:7px;pointer-events:auto}
+.hud-icon{width:42px;height:42px;padding:0;border-radius:14px;background:#10212bc9;border:1px solid #ffffff35;font-size:19px;backdrop-filter:blur(10px)}
+.touch-zone{position:absolute;top:22%;bottom:0;width:50%;pointer-events:auto;touch-action:none}
+#moveZone{left:0}#lookZone{right:0}
+.joy-base{position:absolute;width:126px;height:126px;border:1px solid #ffffff65;border-radius:50%;background:#0b1a2590;box-shadow:0 4px 22px #0005;transform:translate(-50%,-50%);display:none;pointer-events:none}
+.joy-base:after{content:"";position:absolute;inset:12px;border:1px solid #ffffff24;border-radius:50%}
+.joy-knob{position:absolute;width:54px;height:54px;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#d9f5e8dd,#73b89bdc);border:1px solid #ffffff9c;box-shadow:0 3px 12px #0007}
+.hud-bottom{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.control-cluster{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.control-btn{min-width:52px;height:52px;padding:5px 8px;border-radius:16px;background:#10212bd1;border:1px solid #ffffff38;backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:19px;box-shadow:0 4px 16px #0004}
+.control-btn small{font-size:9px;line-height:1.1;color:#e3f0e9}
+.control-btn.active{background:#8bc9a9;color:#10251d;border-color:#d8f6e6}
+.control-btn.primary-control{background:#d3eddf;color:#122a21;border-color:#fff}
+.control-btn:disabled{opacity:.35}
+#sprintBtn{width:54px;height:54px;border-radius:50%}
+#jumpBtn{width:58px;height:58px;border-radius:50%}
+body.immersive .modal-back{z-index:25}
+@media(min-width:701px){body.immersive .mobile-hud{max-width:100%;}}
+@media(max-width:700px){body:not(.immersive) .app{padding:0}body:not(.immersive) .scene-wrap canvas{aspect-ratio:auto;height:58vh}}
+
 .scene-label{position:absolute;top:12px;left:12px;padding:7px 10px;border-radius:10px;background:#10212bcc;border:1px solid #ffffff22;font-size:12px;backdrop-filter:blur(8px)}
 .scene-tip{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#e8f4ed;background:#10212bbd;border:1px solid #ffffff20;border-radius:10px;padding:7px;font-size:11px;pointer-events:none}
 .scene-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.scene-controls button{flex:1;min-width:105px}
@@ -66,6 +101,28 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:none
 <section class="center">
   <div class="scene-head"><div><h2 id="sceneTitle">Your family home</h2><small id="sceneSubtitle">A quiet beginning</small></div><small id="cameraLabel">First-person view</small></div>
   <div class="scene-wrap"><canvas id="worldCanvas" width="960" height="600" aria-label="Illustrated game world"></canvas><div class="scene-label" id="sceneTag">HOME · FAMILY SPACE</div><div class="scene-tip" id="sceneTip">Your first days begin here. Your family will care for you.</div></div>
+<div class="mobile-hud" id="mobileHud" aria-label="Mobile game controls">
+ <div class="hud-top">
+  <div class="hud-chip" id="hudLife">👶 Newborn · Home</div>
+  <div class="hud-actions">
+   <button class="hud-icon" id="inventoryBtn" aria-label="Inventory">🎒</button>
+   <button class="hud-icon" id="phoneBtn" aria-label="Phone">📱</button>
+   <button class="hud-icon" id="mapBtn" aria-label="Map">🗺️</button>
+   <button class="hud-icon" id="fullscreenBtn" aria-label="Toggle fullscreen">⛶</button>
+  </div>
+ </div>
+ <div class="touch-zone" id="moveZone" aria-label="Movement joystick area"><div class="joy-base" id="joyBase"><div class="joy-knob" id="joyKnob"></div></div></div>
+ <div class="touch-zone" id="lookZone" aria-label="Drag here to look around"></div>
+ <div class="hud-bottom">
+  <div class="control-cluster">
+   <button class="control-btn" id="sprintBtn"><span>🏃</span><small>Sprint</small></button>
+  </div>
+  <div class="control-cluster">
+   <button class="control-btn" id="interactHudBtn"><span>✋</span><small>Interact</small></button>
+   <button class="control-btn primary-control" id="jumpBtn"><span>⬆</span><small>Jump</small></button>
+  </div>
+ </div>
+</div>
   <div class="scene-controls"><button id="homeBtn">⌂ Home</button><button id="neighborhoodBtn">▦ Neighborhood</button><button data-move="forward">↑ Walk</button><button data-move="left">← Left</button><button data-move="right">Right →</button><button data-move="back">↓ Back</button><button id="interactBtn" class="primary">Interact</button></div>
   <div class="actions" id="actionGrid">
     <button class="action" data-action="feed"><span class="emoji">🍼</span><b>Feed</b><small>Reduce hunger</small></button>
@@ -193,6 +250,9 @@ function render(){
  if(!game)return;
  const p=game.player,n=p.needs;
  $("worldName").textContent=game.city+" · "+game.region;$("dateLabel").textContent="Day "+game.day+" · "+game.month;$("weatherLabel").textContent=game.weather;
+ $("hudLife").textContent=stageEmoji()+" "+ageStage()+" · "+(view==="home"?"Home":view==="interior"?"Inside":"Outside");
+ $("jumpBtn").disabled=p.ageMonths<24;$("sprintBtn").disabled=p.ageMonths<24;
+
  $("playerName").textContent=p.name;$("ageLabel").textContent=ageStage()+" · "+ageText();$("avatar").textContent=stageEmoji();$("traitLabel").textContent=p.trait;
  setStat("hunger",n.hunger);setStat("comfort",n.comfort);setStat("energy",n.energy);setStat("hygiene",n.hygiene);setStat("joy",n.joy);
  $("moneyLabel").textContent="$"+game.funds.toLocaleString()+" · Personal: $"+(p.wallet||0).toLocaleString();$("homeLabel").textContent=game.home;$("personalityLabel").textContent=p.personality;$("birthplaceLabel").textContent=game.city;
@@ -225,10 +285,8 @@ function initFirstPerson(){
  const sun=new THREE.DirectionalLight(0xffe4bd,2.0);sun.position.set(-18,32,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);fpScene.add(sun);
  fpWorld=new THREE.Group();fpScene.add(fpWorld);fpRaycaster=new THREE.Raycaster();
  window.addEventListener("resize",resizeFirstPerson);
- canvas.addEventListener("pointerdown",e=>{canvas.dataset.dragX=e.clientX;canvas.dataset.dragY=e.clientY;canvas.setPointerCapture?.(e.pointerId);});
- canvas.addEventListener("pointermove",e=>{if(!canvas.hasPointerCapture?.(e.pointerId))return;const dx=e.clientX-Number(canvas.dataset.dragX||e.clientX),dy=e.clientY-Number(canvas.dataset.dragY||e.clientY);canvas.dataset.dragX=e.clientX;canvas.dataset.dragY=e.clientY;if(Math.abs(dx)+Math.abs(dy)<1)return;game.player.cameraYaw=(game.player.cameraYaw||0)-dx*.006;game.player.cameraPitch=THREE.MathUtils.clamp((game.player.cameraPitch||0)-dy*.003,-.45,.35);if(view==="map")game.player.heading=game.player.cameraYaw;renderFirstPerson();});
- canvas.addEventListener("pointerup",e=>{if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);});
- canvas.addEventListener("pointercancel",e=>{if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);});
+ // Camera look is handled by the dedicated right-side touch zone below.
+
  canvas.addEventListener("wheel",e=>{if(view==="map"){fpCamera.fov=THREE.MathUtils.clamp(fpCamera.fov+e.deltaY*.025,48,88);fpCamera.updateProjectionMatrix();renderFirstPerson();}},{passive:true});
  return true;
 }
@@ -402,6 +460,81 @@ function moveFirstPerson(dir){
  else{const f=dir==="forward"?1:dir==="back"?-1:0,st=dir==="left"?-1:dir==="right"?1:0;p.worldX=(p.worldX??480)-Math.sin(a)*step*f+Math.cos(a)*step*st;p.worldY=(p.worldY??300)+Math.cos(a)*step*f+Math.sin(a)*step*st;p.needs.energy=clamp(p.needs.energy-1);}
  const key=Math.floor(p.worldX/960)+","+Math.floor(p.worldY/600);if(!game.visitedChunks)game.visitedChunks=[];if(!game.visitedChunks.includes(key)){game.visitedChunks.push(key);log("You discovered a new procedurally generated district.");}save();render();
 }
+let joystickVector={x:0,y:0},joystickPointer=null,lookPointer=null,sprintHeld=false,jumpUntil=0,lastMoveFrame=0;
+function updateCameraFromPlayer(){
+ if(!fpCamera||!fpRenderer)return;
+ const p=game.player,wx=((p.worldX??480)%960),wy=((p.worldY??300)%600);
+ fpCamera.position.x=(wx/960-.5)*34;
+ fpCamera.position.z=-((wy/600-.5)*44)+6;
+ fpCamera.rotation.set(p.cameraPitch||0,p.cameraYaw??p.heading??0,0);
+ if(Date.now()<jumpUntil)fpCamera.position.y=(p.ageMonths<24?.72:1.68)+Math.sin((jumpUntil-Date.now())/360*Math.PI)*.28;
+ else fpCamera.position.y=p.ageMonths<24?.72:1.68;
+ fpRenderer.render(fpScene,fpCamera);
+}
+function moveJoystickFrame(now){
+ if(lastMoveFrame&&joystickPointer!==null&&view==="map"&&game.player.ageMonths>=24){
+  const dt=Math.min(.05,(now-lastMoveFrame)/1000),v=joystickVector,mag=Math.min(1,Math.hypot(v.x,v.y));
+  if(mag>.08){
+   const p=game.player,a=p.cameraYaw??p.heading??0,speed=(sprintHeld?10:5.2)*dt*60,forward=-v.y*mag,strafe=v.x*mag;
+   const step=speed;
+   p.worldX=(p.worldX??480)-Math.sin(a)*step*forward+Math.cos(a)*step*strafe;
+   p.worldY=(p.worldY??300)+Math.cos(a)*step*forward+Math.sin(a)*step*strafe;
+   const chunk=Math.floor(p.worldX/960)+","+Math.floor(p.worldY/600);
+   if(!game.visitedChunks)game.visitedChunks=[];
+   if(!game.visitedChunks.includes(chunk)){game.visitedChunks.push(chunk);log("You discovered a new procedurally generated district.");}
+   updateCameraFromPlayer();
+  }
+ }
+ lastMoveFrame=now;requestAnimationFrame(moveJoystickFrame);
+}
+function bindMobileControls(){
+ const moveZone=$("moveZone"),lookZone=$("lookZone"),base=$("joyBase"),knob=$("joyKnob");
+ const setJoystick=(e)=>{
+  const r=base.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,limit=43,len=Math.hypot(dx,dy),scale=len>limit?limit/len:1;
+  joystickVector={x:dx*scale/limit,y:dy*scale/limit};
+  knob.style.transform="translate(calc(-50% + "+(dx*scale)+"px),calc(-50% + "+(dy*scale)+"px))";
+ };
+ moveZone.addEventListener("pointerdown",e=>{
+  if(joystickPointer!==null)return;
+  joystickPointer=e.pointerId;moveZone.setPointerCapture(e.pointerId);
+  base.style.display="block";base.style.left=e.clientX+"px";base.style.top=e.clientY+"px";
+  setJoystick(e);
+  if(view!=="map"||game.player.ageMonths<24)toast("You can look around now. Walking unlocks as you grow.");
+ });
+ moveZone.addEventListener("pointermove",e=>{if(e.pointerId===joystickPointer)setJoystick(e);});
+ const releaseMove=e=>{if(e.pointerId!==joystickPointer)return;joystickPointer=null;joystickVector={x:0,y:0};base.style.display="none";knob.style.transform="translate(-50%,-50%)";};
+ moveZone.addEventListener("pointerup",releaseMove);moveZone.addEventListener("pointercancel",releaseMove);
+ lookZone.addEventListener("pointerdown",e=>{lookPointer=e.pointerId;lookZone.setPointerCapture(e.pointerId);lookZone.dataset.x=e.clientX;lookZone.dataset.y=e.clientY;});
+ lookZone.addEventListener("pointermove",e=>{
+  if(e.pointerId!==lookPointer)return;
+  const dx=e.clientX-Number(lookZone.dataset.x||e.clientX),dy=e.clientY-Number(lookZone.dataset.y||e.clientY);
+  lookZone.dataset.x=e.clientX;lookZone.dataset.y=e.clientY;
+  if(Math.abs(dx)+Math.abs(dy)<1)return;
+  game.player.cameraYaw=(game.player.cameraYaw||0)-dx*.006;
+  game.player.cameraPitch=THREE.MathUtils.clamp((game.player.cameraPitch||0)-dy*.003,-.55,.42);
+  if(view==="map")game.player.heading=game.player.cameraYaw;
+  updateCameraFromPlayer();
+ });
+ const releaseLook=e=>{if(e.pointerId===lookPointer)lookPointer=null;};
+ lookZone.addEventListener("pointerup",releaseLook);lookZone.addEventListener("pointercancel",releaseLook);
+ $("sprintBtn").addEventListener("pointerdown",()=>{sprintHeld=true;$("sprintBtn").classList.add("active");});
+ ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprintBtn").addEventListener(ev,()=>{sprintHeld=false;$("sprintBtn").classList.remove("active");}));
+ $("jumpBtn").addEventListener("click",()=>{
+  if(game.player.ageMonths<24){toast("Jumping unlocks when you are old enough to walk.");return;}
+  jumpUntil=Date.now()+360;updateCameraFromPlayer();
+ });
+ $("interactHudBtn").addEventListener("click",interactAhead);
+ $("inventoryBtn").addEventListener("click",()=>showModal("Inventory","<p>Your carried items will appear here as you discover and collect them.</p><p><b>Current wallet:</b> $"+(game.player.wallet||0).toLocaleString()+"</p>"));
+ $("phoneBtn").addEventListener("click",()=>showModal("Phone","<p>Your phone will become the hub for contacts, messages, banking, jobs, travel and apps as those systems are added.</p><p><b>Current life:</b> "+escapeHtml(game.player.name)+" · "+ageText()+"</p>"));
+ $("mapBtn").addEventListener("click",()=>showModal("World map","<p><b>"+escapeHtml(game.city)+"</b> · "+escapeHtml(game.region)+"</p><p>World coordinates: "+Math.floor(game.player.worldX||480)+", "+Math.floor(game.player.worldY||300)+"</p><p>Visited districts: "+((game.visitedChunks||[]).length)+"</p><div class='modal-actions'><button class='primary' id='mapResume'>Return to game</button></div>"));
+ $("fullscreenBtn").addEventListener("click",async()=>{
+  try{if(!document.fullscreenElement){await document.documentElement.requestFullscreen?.();}else{await document.exitFullscreen?.();}}
+  catch(e){toast("Use your browser's menu to add Infinite Life to your home screen for app-like play.");}
+ });
+ document.addEventListener("fullscreenchange",()=>{$("fullscreenBtn").textContent=document.fullscreenElement?"⤢":"⛶";});
+ document.addEventListener("click",e=>{if(e.target.id==="mapResume")$("modalBack").classList.remove("show");});
+ requestAnimationFrame(moveJoystickFrame);
+}
 function interactAhead(){
  if(view==="home"){doAction("look");return;}
  if(view==="interior"){log("You looked around "+game.currentBuilding+".");game.player.needs.joy=clamp(game.player.needs.joy+3);save();render();return;}
@@ -413,6 +546,10 @@ function interactAhead(){
 }
 document.querySelectorAll("[data-move]").forEach(b=>b.addEventListener("click",()=>moveFirstPerson(({left:"turnLeft",right:"turnRight"})[b.dataset.move]||b.dataset.move)));
 $("interactBtn").addEventListener("click",interactAhead);
+bindMobileControls();
+if(window.matchMedia("(max-width: 700px)").matches)document.body.classList.add("immersive");
+window.addEventListener("orientationchange",()=>setTimeout(resizeFirstPerson,180));
+
 $("saveBtn").addEventListener("click",()=>{save();toast("Your life has been saved.");});
 $("newLifeBtn").addEventListener("click",()=>showModal("Start a new life?","<p>This creates a completely new random character, family, home and birthplace. Your current life is saved only on this device until you replace it.</p><div class='modal-actions'><button id='cancelNew'>Keep current life</button><button class='primary' id='confirmNew'>Start new life</button></div>"));
 $("helpBtn").addEventListener("click",()=>showModal("How to play","<p><b>Begin as a newborn.</b> Your family has its own jobs, personalities and routines. Use the care actions to keep your needs balanced.</p><p><b>Grow up.</b> Tap Grow one month to advance your age and unlock new life stages. Toddlers can begin exploring the neighborhood.</p><p><b>Explore.</b> Switch between your home and the generated neighborhood. Your saved character and world stay on this device.</p><p><b>Keep living.</b> This is an early playable foundation. The world, jobs, relationships, businesses, vehicles and larger procedural systems will be added in later updates.</p>"));
@@ -424,6 +561,9 @@ $("worldCanvas").addEventListener("click",e=>{
  else if(view==="interior")interactAhead();
 });
 document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&document.fullscreenElement){document.exitFullscreen?.();return;}
+ if(e.key.toLowerCase()==="shift"){sprintHeld=true;}
+
  if(view!=="map"||game.player.ageMonths<24)return;
  const k=e.key.toLowerCase();
  if(k==="w"||k==="arrowup"){e.preventDefault();moveFirstPerson("forward");}
@@ -432,6 +572,7 @@ document.addEventListener("keydown",e=>{
  else if(k==="d"||k==="arrowright"){e.preventDefault();moveFirstPerson("turnRight");}
  else if(k==="e"){e.preventDefault();interactAhead();}
 });
+document.addEventListener("keyup",e=>{if(e.key.toLowerCase()==="shift")sprintHeld=false;});
 if(!load())makeLife();else render();
 setInterval(updateNeeds,18000);
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
