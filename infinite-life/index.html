@@ -27,7 +27,7 @@ button:hover{background:#2d4856;border-color:#557482}button:active{transform:sca
 .stat{margin:12px 0}.stat-head{display:flex;justify-content:space-between;color:#d5e1df;font-size:12px;margin-bottom:5px}.track{height:8px;border-radius:20px;background:#0d1921;overflow:hidden}.fill{height:100%;width:50%;border-radius:20px;background:linear-gradient(90deg,#6fbaa0,#b5e9c9);transition:width .25s}.fill.low{background:linear-gradient(90deg,#d18b7c,#f0c28c)}
 .smallnote{font-size:12px;color:var(--muted);line-height:1.5}.world{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:13px;font-size:12px}.world span{color:var(--muted)}
 .center{min-width:0}.scene-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.scene-head h2{font-size:17px;margin:0}.scene-head small{color:var(--muted)}
-.scene-wrap{position:relative;overflow:hidden;border-radius:18px;border:1px solid #35505c;background:#233b42;box-shadow:0 15px 40px #07121b77}
+.scene-wrap{position:relative;overflow:hidden;border-radius:18px;border:1px solid #35505c;background:#233b42;box-shadow:0 15px 40px #07121b77}.scene-wrap:after{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;transform:translate(-50%,-50%);border:1px solid #f7f4dfb8;border-radius:50%;box-shadow:0 0 3px #10212b;pointer-events:none}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/10;touch-action:pan-y}
 .scene-label{position:absolute;top:12px;left:12px;padding:7px 10px;border-radius:10px;background:#10212bcc;border:1px solid #ffffff22;font-size:12px;backdrop-filter:blur(8px)}
 .scene-tip{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;color:#e8f4ed;background:#10212bbd;border:1px solid #ffffff20;border-radius:10px;padding:7px;font-size:11px;pointer-events:none}
@@ -202,7 +202,7 @@ function render(){
  $("sceneTitle").textContent=view==="home"?"Your family home":view==="interior"?(game.currentBuilding||"Building interior"):game.city+" neighborhood";
  $("sceneSubtitle").textContent=view==="home"?"A safe place to begin":"A small part of a much bigger world";
  $("sceneTag").textContent=view==="home"?"HOME · FAMILY SPACE":view==="interior"?"INTERIOR · "+String(game.currentBuilding||"BUILDING").toUpperCase():"WORLD · "+game.region.toUpperCase();
- $("sceneTip").textContent=p.ageMonths<24?"Your family is caring for you. Grow month by month to unlock more freedom.":view==="interior"?"Tap the room to look around. Use Exit building to return outside.":"Tap a building to enter it, or tap elsewhere to explore.";
+ $("sceneTip").textContent=p.ageMonths<24?"First-person view from your crib. Your family cares for you while you grow.":view==="interior"?"Look around in 3D. Use Exit building to return outside.":"Drag to look around · Walk with the controls · Aim at a building and Interact.";
  $("cameraLabel").textContent="First-person view";
  $("needsNote").textContent=p.ageMonths<24?"Your family helps care for you while you are very young. Your needs still change over time.":"Your needs are your responsibility now. Keep them balanced as you explore.";
  $("homeBtn").textContent=view==="interior"?"← Exit building":"⌂ Home";$("homeBtn").classList.toggle("primary",view==="home");$("neighborhoodBtn").classList.toggle("primary",view==="map");
@@ -241,7 +241,7 @@ function buildFirstPersonHome(){
  fpBox(fpWorld,0,1.35,-.8,2.2,.15,1.35,white);
  for(let i=-2;i<=2;i++)fpBox(fpWorld,i*.42,1.7,-1.38,.07,.7,.07,wood);
  fpBox(fpWorld,3.3,1.0,-3.5,1.6,2,.08,wood);fpBox(fpWorld,3.3,2.1,-3.5,1.7,.12,.12,wood);
- fpCamera.position.set(0,1.22,3.6);fpCamera.rotation.set(0,Math.PI,0);
+ fpCamera.position.set(0,game.player.ageMonths<24?.82:1.68,3.6);fpCamera.rotation.set(0,Math.PI,0);
 }
 function buildFirstPersonInterior(){
  const floor=fpMat(0x887d6a),wall=fpMat(0xd8cbb5),accent=fpMat(0xa8c7bd),wood=fpMat(0x80634c),glass=fpMat(0x79aab0,.3);
@@ -250,7 +250,7 @@ function buildFirstPersonInterior(){
  fpBox(fpWorld,0,4,0,14,.2,14,wall);
  for(let x=-4;x<=4;x+=2.5){fpBox(fpWorld,x,1.1,-3,1.5,.16,1.2,wood);fpBox(fpWorld,x,1.65,-3,.12,1,.12,wood);}
  fpBox(fpWorld,-4,2,-6.86,2,1.5,.06,glass);fpBox(fpWorld,4,2,-6.86,2,1.5,.06,glass);
- fpCamera.position.set(0,1.68,5.2);fpCamera.rotation.set(0,Math.PI,0);
+ fpCamera.position.set(0,game.player.ageMonths<24?.82:1.68,5.2);fpCamera.rotation.set(0,Math.PI,0);
 }
 function buildFirstPersonNeighborhood(){
  const ground=fpMat(0x6f916b),road=fpMat(0x555b5c),line=fpMat(0xe5dfc9),sidewalk=fpMat(0xb8b5a6),glass=fpMat(0x719eaa,.32);
