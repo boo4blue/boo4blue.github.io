@@ -325,7 +325,7 @@ function initFirstPerson(){
  fpScene.add(new THREE.HemisphereLight(0xdcecff,0x65705b,1.55));
  const sun=new THREE.DirectionalLight(0xffe4bd,2.0);sun.position.set(-18,32,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);fpScene.add(sun);
  fpWorld=new THREE.Group();fpScene.add(fpWorld);fpRaycaster=new THREE.Raycaster();
- window.addEventListener("resize",resizeFirstPerson);
+ window.addEventListener("resize",resizeFirstPerson);resizeFirstPerson();
  // Camera look is handled by the dedicated right-side touch zone below.
 
  canvas.addEventListener("wheel",e=>{if(view==="map"){fpCamera.fov=THREE.MathUtils.clamp(fpCamera.fov+e.deltaY*.025,48,88);fpCamera.updateProjectionMatrix();renderFirstPerson();}},{passive:true});
@@ -405,19 +405,19 @@ function applyFirstPersonCamera(){
   const wx=mod(p.worldX??480,960),wy=mod(p.worldY??300,600);
   fpCamera.position.set((wx/960-.5)*34,eye,-((wy/600-.5)*44)+6);
  }
+ if(Date.now()<jumpUntil)fpCamera.position.y+=Math.sin((jumpUntil-Date.now())/360*Math.PI)*.28;
  fpCamera.rotation.set(p.cameraPitch||0,p.cameraYaw??p.heading??0,0);
 }
 function renderFirstPerson(){
  if(!initFirstPerson())return;
  const p=game.player,chunkKey=view==="map"?Math.floor((p.worldX??480)/960)+","+Math.floor((p.worldY??300)/600):"";
- const sceneKey=view+"|"+(view==="interior"?(game.currentBuilding||""):"")+"|"+chunkKey;
+ const sceneKey=view+"|"+game.seed+"|"+(view==="interior"?(game.currentBuilding||""):"")+"|"+chunkKey;
  if(fpBuiltFor!==sceneKey){
   disposeFirstPersonWorld();
   if(view==="home")buildFirstPersonHome();else if(view==="interior")buildFirstPersonInterior();else buildFirstPersonNeighborhood();
   fpBuiltFor=sceneKey;
  }
  applyFirstPersonCamera();
- resizeFirstPerson();
  fpRenderer.render(fpScene,fpCamera);
 }
 function drawScene(){renderFirstPerson();}
@@ -542,8 +542,6 @@ let joystickVector={x:0,y:0},joystickPointer=null,lookPointer=null,sprintHeld=fa
 function updateCameraFromPlayer(){
  if(!fpCamera||!fpRenderer)return;
  renderFirstPerson();
- if(Date.now()<jumpUntil)fpCamera.position.y+=(Math.sin((jumpUntil-Date.now())/360*Math.PI)*.28);
- fpRenderer.render(fpScene,fpCamera);
 }
 function moveJoystickFrame(now){
  if(lastMoveFrame&&joystickPointer!==null&&view==="map"&&game.player.ageMonths>=24){
