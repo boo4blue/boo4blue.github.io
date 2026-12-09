@@ -497,7 +497,7 @@ function bindMobileControls(){
  moveZone.addEventListener("pointerdown",e=>{
   if(joystickPointer!==null)return;
   joystickPointer=e.pointerId;moveZone.setPointerCapture(e.pointerId);
-  base.style.display="block";base.style.left=e.clientX+"px";base.style.top=e.clientY+"px";
+  base.style.display="block";const zoneRect=moveZone.getBoundingClientRect();base.style.left=(e.clientX-zoneRect.left)+"px";base.style.top=(e.clientY-zoneRect.top)+"px";
   setJoystick(e);
   if(view!=="map"||game.player.ageMonths<24)toast("You can look around now. Walking unlocks as you grow.");
  });
@@ -521,7 +521,7 @@ function bindMobileControls(){
  ["pointerup","pointercancel","pointerleave"].forEach(ev=>$("sprintBtn").addEventListener(ev,()=>{sprintHeld=false;$("sprintBtn").classList.remove("active");}));
  $("jumpBtn").addEventListener("click",()=>{
   if(game.player.ageMonths<24){toast("Jumping unlocks when you are old enough to walk.");return;}
-  jumpUntil=Date.now()+360;updateCameraFromPlayer();
+  jumpUntil=Date.now()+360;const animateJump=()=>{updateCameraFromPlayer();if(Date.now()<jumpUntil)requestAnimationFrame(animateJump);};requestAnimationFrame(animateJump);
  });
  $("interactHudBtn").addEventListener("click",interactAhead);
  $("inventoryBtn").addEventListener("click",()=>showModal("Inventory","<p>Your carried items will appear here as you discover and collect them.</p><p><b>Current wallet:</b> $"+(game.player.wallet||0).toLocaleString()+"</p>"));
