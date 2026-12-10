@@ -1,4 +1,3 @@
-
 var W=540,H=960;
 var cvs=document.getElementById('c'), ctx=cvs.getContext('2d');
 var DPR=1;
@@ -64,7 +63,7 @@ function calcAway(){
 
 /* ---------- run state ---------- */
 var INK_=INK;
-var GRAV=2400, MOVE=340, JUMP=900, DJUMP=800, DASH_SPEED=1050, DASH_TIME=0.16, DASH_COOL=0.55;
+var GRAV=2400, MOVE=340, JUMP=1010, DJUMP=880, DASH_SPEED=1050, DASH_TIME=0.16, DASH_COOL=0.55;
 
 var ROOMS=[
  {name:'First Shift', tag:'the workshop street', spawn:{x:50,y:820},
@@ -80,10 +79,10 @@ var ROOMS=[
   coins:[{x:180,y:740},{x:240,y:740},{x:220,y:660},{x:300,y:620},{x:120,y:640},{x:380,y:660},{x:60,y:700},{x:150,y:560}],
   hint:'Two plates. One body is not enough.'},
  {name:'Up High', tag:'above the clouds', spawn:{x:30,y:820},
-  platforms:[{x:0,y:920,w:540,h:40},{x:340,y:760,w:180,h:18},{x:150,y:640,w:150,h:18},{x:10,y:520,w:150,h:18}],
-  plates:[{x:40,y:506,w:96,h:14}],
+  platforms:[{x:0,y:920,w:540,h:40},{x:270,y:820,w:120,h:18},{x:90,y:720,w:150,h:18},{x:10,y:600,w:120,h:18}],
+  plates:[{x:20,y:586,w:80,h:14}],
   door:{x:392,y:700,w:26,h:220}, goal:{x:462,y:830,w:64,h:90},
-  coins:[{x:380,y:720},{x:450,y:720},{x:200,y:600},{x:280,y:600},{x:60,y:480},{x:120,y:410},{x:300,y:470}],
+  coins:[{x:300,y:770},{x:360,y:770},{x:170,y:670},{x:110,y:670},{x:60,y:550},{x:500,y:870}],
   hint:'Climb high. Leave a ghost on that plate.'}
 ];
 
@@ -288,11 +287,11 @@ function update(dt){
     var c=coins[i];
     if(c.taken) continue;
     var d=Math.hypot((player.x+player.w/2)-c.x,(player.y+player.h/2)-c.y);
-    if(d<34){ c.taken=true; runCoins++; addBrass(1); burst(c.x,c.y); }
+    if(d<34){ c.taken=true; runCoins++; addBrass(2); burst(c.x,c.y); }
   }
 
   if(overlap({x:player.x,y:player.y,w:player.w,h:player.h},roomData.goal) && doorOpen()){
-    addBrass(8+6*roomIndex);
+    addBrass(15+10*roomIndex);
     state='shop'; storeSave(); return;
   }
   loopT-=dt;
@@ -307,9 +306,9 @@ var SHOP=[
   {kind:'dash', label:'Dash',        desc:'quick burst forward'}
 ];
 function cost(kind){
-  if(kind==='loop') return 5+rb.loop*2;
-  if(kind==='slot') return 8+rb.slot*6;
-  return 8;
+  if(kind==='loop') return 2+rb.loop*2;
+  if(kind==='slot') return 4+rb.slot*3;
+  return 4;
 }
 function bought(kind){
   if(kind==='djump') return canDouble();
@@ -335,13 +334,13 @@ function nextRoom(){
 
 /* ---------- workshop (persistent) ---------- */
 var WORK=[
- {k:'loop', name:'Longer loop',  desc:'+1 second on the clock', max:8,  base:20,  mul:1.55},
- {k:'slot', name:'Clone slot',   desc:'+1 ghost kept per loop', max:4,  base:45,  mul:1.9},
- {k:'greed',name:'Brass sense',  desc:'+20% brass from all sources', max:25, base:28, mul:1.5},
- {k:'idle', name:'Night shift',  desc:'+0.08 brass/sec while away', max:25, base:40, mul:1.5},
- {k:'boot', name:'Spring boots', desc:'+6% run speed', max:8, base:50, mul:1.7},
- {k:'djump',name:'Double jump',  desc:'unlocked for every run', max:1, base:130, mul:1},
- {k:'dash', name:'Dash',         desc:'unlocked for every run', max:1, base:180, mul:1}
+ {k:'loop', name:'Longer loop',  desc:'+1 second on the clock', max:8,  base:10,  mul:1.55},
+ {k:'slot', name:'Clone slot',   desc:'+1 ghost kept per loop', max:4,  base:24,  mul:1.9},
+ {k:'greed',name:'Brass sense',  desc:'+20% brass from all sources', max:25, base:14, mul:1.5},
+ {k:'idle', name:'Night shift',  desc:'+0.08 brass/sec while away', max:25, base:18, mul:1.5},
+ {k:'boot', name:'Spring boots', desc:'+6% run speed', max:8, base:30, mul:1.7},
+ {k:'djump',name:'Double jump',  desc:'unlocked for every run', max:1, base:70, mul:1},
+ {k:'dash', name:'Dash',         desc:'unlocked for every run', max:1, base:90, mul:1}
 ];
 function wCost(it){ return Math.floor(it.base*Math.pow(it.mul,save.up[it.k])); }
 function workshopBuy(k){
