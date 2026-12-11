@@ -44,21 +44,66 @@ function drawTitle(t){
 function drawPlay(t){
   uiButtons=[];
   drawBackdrop(t,roomIndex,false);
+  ctx.save(); ctx.translate(-Math.round(camX),0);
+  drawDecor(t);
   for(var i=0;i<roomData.platforms.length;i++) platformArt(roomData.platforms[i]);
   drawGoal(t);
   drawDoor(t);
   for(i=0;i<roomData.plates.length;i++) platPlate(roomData.plates[i]);
   drawCoinsArt(t);
+  drawWeights(t);
   drawClonesArt(t);
   drawKid(player.x+player.w/2,player.y+player.h,player.facing,false,t);
-  drawParticles();
+  drawSparks();
+  ctx.restore();
+  drawDust();
   grainOverlay(0.4); vignette(0.45);
   drawHUD(t);
   drawHint();
   drawControls();
+  drawHandRow();
+  if(cardPulse>0){
+    var cd=CARD_DEFS[cardPulseKind];
+    ctx.save(); ctx.globalAlpha=Math.min(1,cardPulse*1.5);
+    smallCardText(cd.name+'!',player.x+player.w/2-camX,player.y-64,16,'#fff4da','center');
+    ctx.restore();
+  }
   if(flash>0){
     ctx.save(); ctx.globalAlpha=flash*0.55; ctx.fillStyle='#ffeccb';
     ctx.fillRect(0,0,W,H); ctx.restore();
+  }
+}
+function drawHandRow(){
+  var n=handSize(), gap=10, y=306;
+  var cw=Math.min(150,Math.floor((W-56-(n-1)*gap)/n));
+  var total=n*cw+(n-1)*gap, x0=(W-total)/2;
+  var bfs=cw>=140?17:(cw>=110?15:13);
+  var dfs=cw>=140?12:(cw>=110?11:9);
+  for(var i=0;i<n;i++){
+    var k=hand[i], x=x0+i*(cw+gap);
+    var def=k?CARD_DEFS[k]:null;
+    var live=!!k&&energy>0;
+    var b={id:live?'card':'none',ci:i,x:x,y:y,w:cw,h:78};
+    var g=ctx.createLinearGradient(0,y,0,y+b.h);
+    if(live){ g.addColorStop(0,'#fff8ea'); g.addColorStop(1,def.col); }
+    else { g.addColorStop(0,'#ded3c4'); g.addColorStop(1,'#bfb0a0'); }
+    ctx.save();
+    ctx.globalAlpha=0.28; ctx.fillStyle='#2a1410';
+    rr(x+2,y+5,cw,b.h,14); ctx.fill(); ctx.restore();
+    rr(x,y,cw,b.h,14); ctx.fillStyle=g; ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(74,47,34,0.8)'; ctx.stroke();
+    if(def){
+      smallCardText(def.name,x+cw/2,y+32,bfs,live?INK:'rgba(46,26,18,0.55)','center');
+      smallCardText(def.desc,x+cw/2,y+54,dfs,live?'rgba(46,26,18,0.72)':'rgba(46,26,18,0.4)','center');
+      smallCardText(String(i+1),x+cw-12,y+19,12,'rgba(46,26,18,0.45)','right');
+    }
+    if(live) uiButtons.push(b);
+  }
+  var ne=maxEnergy();
+  for(var e2=0;e2<ne;e2++){
+    ctx.beginPath(); ctx.arc(W/2-(ne-1)*9+e2*18,y+95,5,0,Math.PI*2);
+    ctx.fillStyle=e2<energy?'#f2b544':'rgba(255,240,214,0.35)'; ctx.fill();
+    ctx.lineWidth=2; ctx.strokeStyle='rgba(74,47,34,0.55)'; ctx.stroke();
   }
 }
 function drawShop(t){
@@ -93,14 +138,25 @@ function drawWorkshop(t){
   uiButtons=[];
   drawBackdrop(t,1,true);
   ctx.save(); ctx.globalAlpha=0.66; ctx.fillStyle='#160d09'; ctx.fillRect(0,0,W,H); ctx.restore();
-  card(30,40,W-60,790,22,0.98);
-  paintText('WORKSHOP',W/2,100,32,'#fff7e4','#f2b544',INK,8);
-  gearIcon(70,134,12,'#c98a3c');
-  smallCardText(brassStr(save.brass)+' brass',88,140,16);
-  smallCardText(String(save.gears)+' gears  (+'+(save.gears*25)+'%)',W-70,140,13,'rgba(46,26,18,0.6)','right');
+  card(30,34,W-60,830,22,0.98);
+  paintText('WORKSHOP',W/2,94,32,'#fff7e4','#f2b544',INK,8);
+  gearIcon(70,128,12,'#c98a3c');
+  smallCardText(brassStr(save.brass)+' brass',88,134,16);
+  smallCardText(String(save.gears)+' gears  (+'+(save.gears*25)+'%)',W-70,134,13,'rgba(46,26,18,0.6)','right');
 
-  for(var i=0;i<WORK.length;i++){
-    var it=WORK[i], y=158+i*74;
+  var tabs=[{id:'tabgear',label:'GEAR',tab:'gear'},{id:'tabcards',label:'CARDS',tab:'cards'}];
+  for(var ti=0;ti<2;ti++){
+    var tx=48+ti*228, ty=148, tw=216, th=42, on=(wsTab===tabs[ti].tab);
+    rr(tx,ty,tw,th,13);
+    ctx.fillStyle=on?'#f2b544':'rgba(226,213,196,0.92)'; ctx.fill();
+    ctx.lineWidth=3; ctx.strokeStyle='rgba(74,47,34,0.8)'; ctx.stroke();
+    smallCardText(tabs[ti].label,tx+tw/2,ty+28,15,on?INK2:'rgba(46,26,18,0.62)','center');
+    uiButtons.push({id:tabs[ti].id,x:tx,y:ty,w:tw,h:th});
+  }
+
+  var rows=(wsTab==='gear')?WORK:CARDWORK;
+  for(var i=0;i<rows.length;i++){
+    var it=rows[i], y=200+i*74;
     var lvl=save.up[it.k];
     var isMax=lvl>=it.max;
     var c=wCost(it), can=!isMax&&save.brass>=c;
@@ -113,12 +169,14 @@ function drawWorkshop(t){
     ctx.lineWidth=3; ctx.strokeStyle='rgba(74,47,34,0.8)'; ctx.stroke();
     smallCardText(it.name,b.x+18,b.y+27,17);
     smallCardText(it.desc,b.x+18,b.y+49,12,'rgba(46,26,18,0.66)');
-    smallCardText(isMax?'MAX':(brassStr(c)+' b'),b.x+b.w-18,b.y+30,16,INK,'right');
-    smallCardText('lv '+lvl+'/'+it.max,b.x+b.w-18,b.y+52,11,'rgba(46,26,18,0.55)','right');
+    smallCardText(isMax?(it.one?'owned':'MAX'):(brassStr(c)+' b'),b.x+b.w-18,b.y+30,16,INK,'right');
+    smallCardText(it.one?(isMax?'in your deck':'one time'):('lv '+lvl+'/'+it.max),b.x+b.w-18,b.y+52,11,'rgba(46,26,18,0.55)','right');
     if(can) uiButtons.push(b);
   }
 
-  var y2=158+WORK.length*74+6;
+  var ry=200+rows.length*74;
+  if(wsTab==='cards') smallCardText('deck '+unlockedKinds().length+' types   hand '+handSize()+'   energy '+maxEnergy(),W/2,ry+18,13,'rgba(46,26,18,0.66)','center');
+  var y2=ry+(wsTab==='cards'?34:8);
   var gain=prestigeGain();
   var canR=gain>0;
   var rb2={id:canR?'rewind':'none',label:canR?('REWIND  +'+gain+' gear'+(gain>1?'s':'')):'REWIND locked',x:48,y:y2,w:W-96,h:54,fs:17};
@@ -135,7 +193,7 @@ function drawWorkshop(t){
   ctx.fillText(canR?'resets brass + upgrades, keeps gears':'earn '+brassStr(Math.max(0,PRESTIGE_NEED-save.cycle))+' more this cycle',W/2,y2+41);
   if(canR) uiButtons.push(rb2);
 
-  bigButton({id:'back',label:'BACK',x:W/2-90,y:752,w:180,h:56,fs:18},'#fff3da','#e3bd90','#3a2113');
+  bigButton({id:'back',label:'BACK',x:W/2-90,y:794,w:180,h:54,fs:18},'#fff3da','#e3bd90','#3a2113');
   ctx.textAlign='left'; ctx.textBaseline='alphabetic';
   ctx.restore();
 }
