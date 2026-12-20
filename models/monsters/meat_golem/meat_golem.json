@@ -1,0 +1,44 @@
+{
+ "id": "meat_golem",
+ "name": "Meat Golem",
+ "category": "flesh abomination",
+ "blurb": "A giant sewn together from many bodies. Faces still push through its chest and belly.",
+ "tags": [
+  "big",
+  "stitched",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 66,
+ "deform_bones": 52,
+ "tris": 38000,
+ "verts": 18986,
+ "height_m": 2.161,
+ "size": [
+  2.777,
+  2.161,
+  0.768
+ ],
+ "min_y": -0.039,
+ "textures": [
+  "meat_golem_basecolor.png",
+  "meat_golem_normal.png",
+  "meat_golem_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/meat_golem/meat_golem.glb",
+  "fbx": "monsters/meat_golem/meat_golem.fbx",
+  "blend": "monsters/meat_golem/meat_golem.blend"
+ },
+ "build_seconds": 437.1,
+ "sizes_mb": {
+  "glb": 2.68,
+  "fbx": 13.2,
+  "blend": 12.93
+ }
+}

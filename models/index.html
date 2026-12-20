@@ -63,7 +63,7 @@
 <body>
 <header>
   <h1>Blaze's 3D model library</h1>
-  <p class="sub" id="sub">Game-ready cartoon models: rigged characters, base bodies, clothing, hair and map models.</p>
+  <p class="sub" id="sub">Game-ready models: rigged characters, base bodies, clothing, hair, map models, horror monsters and Tree Evolution game models.</p>
   <div class="ai"><b>For AI agents:</b> the full list with direct download links is <a href="models.json"><code>models.json</code></a>. Read <a href="llms.txt"><code>llms.txt</code></a> for how to load packs. Units meters, +Y up, facing +Z, Mixamo rig. Every file can be downloaded from this site.</div>
 </header>
 <nav><div class="bar" id="tabs">
@@ -82,15 +82,16 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
-const TABS = [['characters','Characters'],['clothing','Clothing'],['hair','Hair'],['map','Map models'],['monsters','Horror monsters']];
+const TABS = [['characters','Characters'],['clothing','Clothing'],['hair','Hair'],['map','Map models'],['monsters','Horror monsters'],['tree_evolution','Tree Evolution'],['other','Other games']];
 const PAGE = 120;
 const $ = (id) => document.getElementById(id);
 let data, cat = 'characters', group = null, shown = PAGE;
 
 data = await (await fetch('models.json')).json();
 const c = data.counts;
-$('sub').textContent = `${data.total.toLocaleString()} game-ready cartoon models: ${c.characters} characters, ${c.clothing} clothing items, ${c.hair} hairstyles, ${c.map.toLocaleString()} map models. Horror monsters coming soon.`;
+$('sub').textContent = `${data.total.toLocaleString()} game-ready models: ${c.characters} characters, ${c.clothing} clothing items, ${c.hair} hairstyles, ${c.map.toLocaleString()} map models, ${c.monsters || 0} horror monsters (more coming), ${(c.tree_evolution || 0).toLocaleString()} Tree Evolution models.`;
 
 for (const [id, label] of TABS) {
   const b = document.createElement('button'); b.className = 'tab'; b.dataset.cat = id;
@@ -118,8 +119,8 @@ function render() {
   const grid = $('grid'); grid.innerHTML = '';
   grid.classList.toggle('wide', !$('q').value && (cat === 'clothing' || cat === 'hair'));
   if (cat === 'monsters' && !$('q').value) {
-    grid.innerHTML = '<div class="soon" style="grid-column:1/-1">50 original horror monsters are being built now. They will appear here and in models.json when they are done.</div>';
-    $('count').textContent = ''; $('more').hidden = true; return;
+    const n = document.createElement('div'); n.className = 'soon'; n.style.cssText = 'grid-column:1/-1;padding:14px';
+    n.textContent = 'Work in progress: 50 original horror monsters are being built. Finished ones show here; more are added as they finish.'; grid.appendChild(n);
   }
   const items = list();
   $('count').textContent = `${items.length.toLocaleString()} models`;
@@ -146,10 +147,10 @@ const camera = new THREE.PerspectiveCamera(40, 1, 0.01, 500);
 const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
 const loader = new GLTFLoader(); const cache = new Map();
 const get = (url) => { if (!cache.has(url)) cache.set(url, loader.loadAsync(url)); return cache.get(url); };
-let root = null, gltfNow = null, token = 0;
+let root = null, gltfNow = null, token = 0, mixer = null; const clock = new THREE.Clock();
 
 function size() { const r = $('view').getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); }
-function loop() { if (!$('dlg').open) return; controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
+function loop() { if (!$('dlg').open) return; const dt = clock.getDelta(); if (mixer) mixer.update(dt); controls.update(); renderer.render(scene, camera); requestAnimationFrame(loop); }
 function frame(obj) {
   obj.updateMatrixWorld(true);
   const box = new THREE.Box3();
@@ -166,14 +167,18 @@ function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return fa
 async function open(m) {
   const my = ++token;
   if (root) { scene.remove(root); root = null; }
-  gltfNow = null;
+  gltfNow = null; mixer = null;
   $('side').innerHTML = side(m);
   $('dlg').showModal(); size(); loop();
   $('st').textContent = `Loading ${m.file.split('/').pop()} (${m.size_mb} MB)…`;
   try {
     const g = await get(m.url); if (my !== token) return;
     const group = new THREE.Group();
-    if (m.node && m.category === 'map') {
+    if (m.scene) {
+      const sc = g.scenes.find((x) => x.name === m.scene) || g.scene; const o = SkeletonUtils.clone(sc); group.add(o);
+      const clips = g.animations.filter((a) => a.name.startsWith(m.scene + '|'));
+      if (clips.length) { mixer = new THREE.AnimationMixer(o); const a = clips.find((x) => /\|(idle|move)$/.test(x.name)) || clips[0]; mixer.clipAction(a).play(); }
+    } else if (m.node && m.category === 'map') {
       const o = g.scene.getObjectByName(m.node); group.add(o.clone(true));
     } else if (m.node) {
       // skinned pack: show only this item, on the body it is fitted to
@@ -198,11 +203,11 @@ function side(m) {
   return `<h2>${esc(m.name)}</h2><div class="m" style="color:var(--dim)">${esc(m.category)} / ${esc(m.group.replace(/_/g, ' '))}</div>
   <table>${row('id', `<code>${esc(m.id)}</code>`)}${row('node', m.node ? `<code>${esc(m.node)}</code>` : 'whole file')}${row('triangles', m.tris.toLocaleString())}
   ${row('size', m.size_m ? m.size_m.map((v) => v.toFixed(2)).join(' × ') + ' m' : (m.height_m ? m.height_m.toFixed(2) + ' m tall' : ''))}
-  ${row('slot', m.slot && esc(m.slot))}${row('tags', m.tags && esc(m.tags.join(', ')))}${row('sliders', m.shape_keys && esc(m.shape_keys.join(', ')))}
+  ${row('slot', m.slot && esc(m.slot))}${row('tags', m.tags && esc(m.tags.join(', ')))}${row('scene', m.scene && `<code>${esc(m.scene)}</code>`)}${row('clips', m.clips && esc(m.clips.join(', ')))}${row('sliders', m.shape_keys && esc(m.shape_keys.join(', ')))}
   ${row('file', `${esc(m.file)} (${m.size_mb} MB)`)}</table>
   ${m.looks ? `<div style="font-size:13px;color:var(--dim)">Looks (${m.looks.length}):</div>${looks}` : ''}
   ${files}<button class="btn" id="cp">Copy download link</button>
-  ${m.node ? `<p style="font-size:12px;color:var(--dim)">This file is a pack. Use the object named <code>${esc(m.node)}</code>.</p>` : ''}
+  ${m.scene ? `<p style="font-size:12px;color:var(--dim)">This file is a bundle. Use the glTF scene named <code>${esc(m.scene)}</code>. Faces +X.</p>` : (m.node ? `<p style="font-size:12px;color:var(--dim)">This file is a pack. Use the object named <code>${esc(m.node)}</code>.</p>` : '')}
   ${m.needs ? `<p style="font-size:12px;color:var(--dim)">Skinned to the base character rig. Body: <a style="color:var(--accent2)" href="${m.needs}">${esc(m.needs.split('/').pop())}</a></p>` : ''}`;
 }
 function setLook(m, look) {
@@ -216,7 +221,6 @@ function setLook(m, look) {
     o.material = await g.parser.getDependency('material', map.material);
   });
 }
-document.addEventListener('click', (e) => { if (e.target.id === 'cp') { const m = window.__m; } });
 $('side').addEventListener('click', (e) => { if (e.target.id === 'cp') { const a = $('side').querySelector('a.btn'); navigator.clipboard?.writeText(a?.href || ''); e.target.textContent = 'Copied'; } });
 $('x').onclick = () => $('dlg').close();
 $('dlg').addEventListener('close', () => { token++; if (root) { scene.remove(root); root = null; } });

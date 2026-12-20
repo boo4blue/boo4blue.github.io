@@ -1,0 +1,43 @@
+{
+ "id": "cluster_watcher",
+ "name": "Cluster Watcher",
+ "category": "many-eyed humanoid",
+ "blurb": "Where the head should be, a wet knot of two dozen eyes that never all look the same way.",
+ "tags": [
+  "eyes",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 66,
+ "deform_bones": 52,
+ "tris": 34000,
+ "verts": 17008,
+ "height_m": 1.923,
+ "size": [
+  2.134,
+  1.923,
+  0.34
+ ],
+ "min_y": -0.009,
+ "textures": [
+  "cluster_watcher_basecolor.png",
+  "cluster_watcher_normal.png",
+  "cluster_watcher_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/cluster_watcher/cluster_watcher.glb",
+  "fbx": "monsters/cluster_watcher/cluster_watcher.fbx",
+  "blend": "monsters/cluster_watcher/cluster_watcher.blend"
+ },
+ "build_seconds": 200.2,
+ "sizes_mb": {
+  "glb": 2.31,
+  "fbx": 10.0,
+  "blend": 9.72
+ }
+}

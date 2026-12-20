@@ -1,0 +1,44 @@
+{
+ "id": "stilt_mourner",
+ "name": "Stilt Mourner",
+ "category": "stretched humanoid",
+ "blurb": "Almost three meters of grey skin on stilt legs. No eyes; a vertical mouth of needle teeth.",
+ "tags": [
+  "tall",
+  "eyeless",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 66,
+ "deform_bones": 52,
+ "tris": 30000,
+ "verts": 14988,
+ "height_m": 2.484,
+ "size": [
+  2.947,
+  2.484,
+  0.322
+ ],
+ "min_y": -0.004,
+ "textures": [
+  "stilt_mourner_basecolor.png",
+  "stilt_mourner_normal.png",
+  "stilt_mourner_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/stilt_mourner/stilt_mourner.glb",
+  "fbx": "monsters/stilt_mourner/stilt_mourner.fbx",
+  "blend": "monsters/stilt_mourner/stilt_mourner.blend"
+ },
+ "build_seconds": 119.9,
+ "sizes_mb": {
+  "glb": 1.9,
+  "fbx": 5.72,
+  "blend": 5.42
+ }
+}

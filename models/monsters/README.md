@@ -1,3 +1,3 @@
 # Horror monsters
 
-Coming soon: 50 original horror monsters are still being built. They will be added here and to models.json when finished.
+Work in progress: 50 original horror monsters are being built. Finished ones are here (GLB, FBX, .blend, facts JSON); more are added to models.json as they finish.

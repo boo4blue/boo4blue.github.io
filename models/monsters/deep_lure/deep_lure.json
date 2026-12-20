@@ -1,0 +1,45 @@
+{
+ "id": "deep_lure",
+ "name": "Deep Lure",
+ "category": "deep water",
+ "blurb": "A blind deep-water hunter, mostly jaw and needle fangs, dangling a pale light in front of them.",
+ "tags": [
+  "water",
+  "glow",
+  "fish"
+ ],
+ "rig": "fish",
+ "bones": 20,
+ "deform_bones": 15,
+ "tris": 34000,
+ "verts": 16942,
+ "height_m": 1.121,
+ "size": [
+  1.263,
+  1.121,
+  3.814
+ ],
+ "min_y": 0.098,
+ "textures": [
+  "deep_lure_basecolor.png",
+  "deep_lure_emission.png",
+  "deep_lure_normal.png",
+  "deep_lure_roughness.png"
+ ],
+ "emissive": true,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": true,
+ "files": {
+  "glb": "monsters/deep_lure/deep_lure.glb",
+  "fbx": "monsters/deep_lure/deep_lure.fbx",
+  "blend": "monsters/deep_lure/deep_lure.blend"
+ },
+ "build_seconds": 59.3,
+ "sizes_mb": {
+  "glb": 1.74,
+  "fbx": 4.06,
+  "blend": 4.08
+ }
+}

@@ -5,7 +5,7 @@ Machine-readable list of every model: https://boo4blue.github.io/models/models.j
 Guide for AI agents: https://boo4blue.github.io/models/llms.txt
 Raw files: https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/
 
-1,400 game-ready models in one stylized cartoon style, all made by script in Blender:
+3,877 game-ready models, all made by script (Blender or three.js generators):
 
 | Section | Count | Main file(s) |
 |---|---|---|
@@ -14,7 +14,9 @@ Raw files: https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/mo
 | Clothing | 331 items, 1,327 looks | `clothing/packs/<pack>.glb` + `clothing/clothing_core.glb` |
 | Hairstyles | 50 | `hair/hair_library.glb` |
 | Map models | 1,013 | `map/packs/<category>.glb`, `map/packs/set2/<category>.glb` |
-| Horror monsters | coming soon | `monsters/` |
+| Horror monsters (work in progress) | 6 so far, 50 planned | `monsters/<id>/<id>.glb` (.fbx, .blend) |
+| Tree Evolution game models | 2,470 | `tree-evolution/**/*.glb` bundles, one glTF scene per model |
+| Goblin clicker | 1 | `other-games/goblin-clicker/grass_lite.glb` |
 
 ## Conventions
 
@@ -23,7 +25,7 @@ Raw files: https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/mo
 - Rig: 66 Mixamo-named bones plus a non-deforming `Root`. Works with Mixamo animations, Unity Humanoid, Unreal retargeting, Godot humanoid.
 - Faces: three overlay meshes (Face_Eyes, Face_Brows, Face_Mouth) that take 1024x1024 transparent PNGs. Every body shares the same face canvas. Templates in `characters/*/textures/`.
 - Bodies have morph targets: Weight, Muscle, Belly, Chest, Hips, Glutes, Thighs, Waist.
-- Packs: one GLB holds many models. Each model is an object named exactly by its `id` (map models are top-level nodes; clothing and hair are skinned meshes under `Armature`).
+- Packs: one GLB holds many models. Each model is an object named exactly by its `node` (map models are top-level nodes; clothing and hair are skinned meshes under `Armature`). Tree Evolution bundles hold one glTF scene per model (`scene`), face +X, use vertex colours; the animated monsters have clips named `<scene>|<clip>` (idle, move, attack, hit, death, evolve).
 - Clothing looks (colors and patterns) are glTF `KHR_materials_variants`. Clothing and hair are skinned to the same skeleton as the characters.
 - Map models: pivot at the base center, real-world scale, colors by palette role (see `map/map_index.json`), collider hints included.
 

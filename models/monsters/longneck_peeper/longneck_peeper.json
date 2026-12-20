@@ -1,0 +1,44 @@
+{
+ "id": "longneck_peeper",
+ "name": "Longneck Peeper",
+ "category": "stretched humanoid",
+ "blurb": "A small hunched body with a neck over two meters long that bends round corners. The face at the end smiles with wide human eyes.",
+ "tags": [
+  "neck",
+  "eyes",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 80,
+ "deform_bones": 65,
+ "tris": 30000,
+ "verts": 14948,
+ "height_m": 2.631,
+ "size": [
+  1.858,
+  2.631,
+  1.323
+ ],
+ "min_y": -0.007,
+ "textures": [
+  "longneck_peeper_basecolor.png",
+  "longneck_peeper_normal.png",
+  "longneck_peeper_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/longneck_peeper/longneck_peeper.glb",
+  "fbx": "monsters/longneck_peeper/longneck_peeper.fbx",
+  "blend": "monsters/longneck_peeper/longneck_peeper.blend"
+ },
+ "build_seconds": 185.8,
+ "sizes_mb": {
+  "glb": 2.17,
+  "fbx": 8.37,
+  "blend": 7.97
+ }
+}

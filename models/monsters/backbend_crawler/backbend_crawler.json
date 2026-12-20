@@ -1,0 +1,43 @@
+{
+ "id": "backbend_crawler",
+ "name": "Backbend Crawler",
+ "category": "crawler",
+ "blurb": "A body bent backwards onto its hands and feet, belly to the sky, head hanging upside down.",
+ "tags": [
+  "crawler",
+  "fast"
+ ],
+ "rig": "crawler",
+ "bones": 49,
+ "deform_bones": 36,
+ "tris": 32000,
+ "verts": 15988,
+ "height_m": 1.429,
+ "size": [
+  1.347,
+  1.429,
+  2.233
+ ],
+ "min_y": -0.01,
+ "textures": [
+  "backbend_crawler_basecolor.png",
+  "backbend_crawler_normal.png",
+  "backbend_crawler_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": true,
+ "files": {
+  "glb": "monsters/backbend_crawler/backbend_crawler.glb",
+  "fbx": "monsters/backbend_crawler/backbend_crawler.fbx",
+  "blend": "monsters/backbend_crawler/backbend_crawler.blend"
+ },
+ "build_seconds": 64.5,
+ "sizes_mb": {
+  "glb": 1.85,
+  "fbx": 4.73,
+  "blend": 4.55
+ }
+}
