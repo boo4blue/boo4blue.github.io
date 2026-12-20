@@ -1,0 +1,512 @@
+# Blaze's list of men's clothing types (2026-12-18). Every name below gets
+# an entry in catalog.json. "## " lines are categories, "### " lines are
+# sub-groups. Names that appear twice in a category are kept twice.
+
+## Shirts and tops
+T-shirt
+V-neck T-shirt
+Crew-neck T-shirt
+Oversized T-shirt
+Fitted T-shirt
+Graphic T-shirt
+Plain T-shirt
+Long-sleeve T-shirt
+Henley shirt
+Polo shirt
+Rugby shirt
+Button-up shirt
+Button-down shirt
+Dress shirt
+Oxford shirt
+Flannel shirt
+Hawaiian shirt
+Camp-collar shirt
+Denim shirt
+Chambray shirt
+Linen shirt
+Work shirt
+Utility shirt
+Military shirt
+Western shirt
+Jersey shirt
+Baseball shirt
+Compression shirt
+Tank top
+Muscle shirt
+Sleeveless shirt
+Thermal shirt
+Undershirt
+Turtleneck
+Mock-neck shirt
+Sweater
+Crew-neck sweater
+V-neck sweater
+Cable-knit sweater
+Cardigan
+Sweatshirt
+Hoodie
+Zip-up hoodie
+Pullover hoodie
+Quarter-zip top
+Half-zip top
+Fleece pullover
+Knitwear
+
+## Pants and trousers
+Jeans
+Skinny jeans
+Slim-fit jeans
+Straight-leg jeans
+Relaxed-fit jeans
+Loose-fit jeans
+Baggy jeans
+Wide-leg jeans
+Bootcut jeans
+Flared jeans
+Tapered jeans
+Distressed jeans
+Ripped jeans
+Cargo pants
+Tactical pants
+Combat pants
+Dress pants
+Suit trousers
+Chinos
+Khakis
+Slacks
+Wool trousers
+Linen trousers
+Corduroy pants
+Leather pants
+Faux-leather pants
+Joggers
+Sweatpants
+Track pants
+Parachute pants
+Carpenter pants
+Work pants
+Utility pants
+Hiking pants
+Climbing pants
+Ski pants
+Snow pants
+Rain pants
+Motorcycle pants
+Baseball pants
+Golf pants
+Cropped trousers
+Pleated trousers
+Harem pants
+Overalls
+Coveralls
+
+## Shorts
+Denim shorts
+Cargo shorts
+Chino shorts
+Athletic shorts
+Running shorts
+Basketball shorts
+Soccer shorts
+Gym shorts
+Compression shorts
+Swim shorts
+Board shorts
+Bermuda shorts
+Walking shorts
+Golf shorts
+Hiking shorts
+Tactical shorts
+Work shorts
+Lounge shorts
+Sweat shorts
+Drawstring shorts
+Cycling shorts
+
+## Jackets and outerwear
+Denim jacket
+Leather jacket
+Faux-leather jacket
+Bomber jacket
+Flight jacket
+Varsity jacket
+Letterman jacket
+Motorcycle jacket
+Biker jacket
+Racer jacket
+Harrington jacket
+Windbreaker
+Track jacket
+Puffer jacket
+Down jacket
+Quilted jacket
+Fleece jacket
+Softshell jacket
+Hardshell jacket
+Rain jacket
+Anorak
+Parka
+Field jacket
+Military jacket
+Utility jacket
+Work jacket
+Chore jacket
+Coach jacket
+Ski jacket
+Snowboard jacket
+Blazer
+Suit jacket
+Sports coat
+Smoking jacket
+Trench coat
+Overcoat
+Peacoat
+Duffle coat
+Wool coat
+Chesterfield coat
+Car coat
+Topcoat
+Raincoat
+Mac coat
+Shearling coat
+Fur coat
+Cape
+Poncho
+Cloak
+
+## Vests
+Suit vest
+Waistcoat
+Puffer vest
+Down vest
+Fleece vest
+Utility vest
+Tactical vest
+Hunting vest
+Fishing vest
+Denim vest
+Leather vest
+Sweater vest
+Quilted vest
+Work vest
+Safety vest
+Military vest
+
+## Suits and formalwear
+Two-piece suit
+Three-piece suit
+Business suit
+Formal suit
+Wedding suit
+Tuxedo
+Dinner suit
+Dinner jacket
+Morning suit
+Morning coat
+Tailcoat
+Lounge suit
+Double-breasted suit
+Single-breasted suit
+Slim-fit suit
+Relaxed-fit suit
+Pinstripe suit
+Checked suit
+Linen suit
+Velvet suit
+Suit trousers
+Dress shirt
+Formal waistcoat
+Dress vest
+Formal blazer
+Dress pants
+Formal overcoat
+
+## Underwear and base layers
+Boxer shorts
+Boxer briefs
+Briefs
+Trunks
+Jockstrap
+Thong
+G-string
+Long underwear
+Thermal underwear
+Compression underwear
+Undershirt
+Sleeveless undershirt
+Tank undershirt
+Long-sleeve base layer
+Short-sleeve base layer
+Thermal leggings
+Union suit
+Bodysuit
+
+## Sleepwear and loungewear
+Pajama shirt
+Pajama pants
+Pajama shorts
+Pajama set
+Sleep shirt
+Nightshirt
+Dressing gown
+Bathrobe
+Housecoat
+Lounge pants
+Lounge shorts
+Lounge shirt
+Onesie
+Sleepwear set
+Lounge hoodie
+Lounge sweatshirt
+
+## Athletic and sportswear
+Gym shirt
+Gym tank top
+Compression shirt
+Compression leggings
+Compression shorts
+Running shirt
+Running jacket
+Running shorts
+Track suit
+Tracksuit jacket
+Tracksuit pants
+Basketball jersey
+Basketball shorts
+Football jersey
+Football pants
+Soccer jersey
+Soccer shorts
+Baseball jersey
+Baseball pants
+Hockey jersey
+Wrestling singlet
+Cycling jersey
+Cycling bib shorts
+Golf polo
+Golf trousers
+Tennis shirt
+Tennis shorts
+Hiking shirt
+Rash guard
+Wetsuit
+Drysuit
+Ski suit
+Snowboard suit
+
+## Footwear
+Sneakers
+Running shoes
+Training shoes
+Basketball shoes
+Tennis shoes
+Skate shoes
+Casual shoes
+Dress shoes
+Oxford shoes
+Derby shoes
+Brogues
+Monk strap shoes
+Loafers
+Penny loafers
+Tassel loafers
+Driving shoes
+Boat shoes
+Moccasins
+Espadrilles
+Boots
+Ankle boots
+Chelsea boots
+Chukka boots
+Desert boots
+Combat boots
+Military boots
+Work boots
+Steel-toe boots
+Hiking boots
+Mountaineering boots
+Cowboy boots
+Western boots
+Motorcycle boots
+Engineer boots
+Rain boots
+Snow boots
+Duck boots
+Dress boots
+Sandals
+Slides
+Flip-flops
+Clogs
+Slippers
+House shoes
+
+## Socks and legwear
+Ankle socks
+No-show socks
+Crew socks
+Mid-calf socks
+Knee-high socks
+Dress socks
+Athletic socks
+Compression socks
+Wool socks
+Thermal socks
+Hiking socks
+Boot socks
+Slipper socks
+Toe socks
+Leg warmers
+Tights
+Compression tights
+
+## Hats and headwear
+Baseball cap
+Snapback
+Fitted cap
+Trucker hat
+Dad hat
+Bucket hat
+Beanie
+Cuffed beanie
+Watch cap
+Fedora
+Trilby
+Panama hat
+Cowboy hat
+Western hat
+Boonie hat
+Bucket hat
+Flat cap
+Newsboy cap
+Ivy cap
+Beret
+Bowler hat
+Top hat
+Pork pie hat
+Sun hat
+Visor
+Balaclava
+Winter hat
+Ushanka
+Headband
+Bandana
+Turban
+
+## Accessories
+### Neck accessories
+Necktie
+Bow tie
+Cravat
+Ascot
+Pocket square
+Scarf
+Neck warmer
+Bandana
+### Waist accessories
+Leather belt
+Dress belt
+Casual belt
+Tactical belt
+Webbed belt
+Western belt
+Suspenders
+Braces
+### Hand and wrist accessories
+Leather gloves
+Winter gloves
+Work gloves
+Driving gloves
+Fingerless gloves
+Mittens
+Watch
+Bracelet
+Wristband
+Cufflinks
+### Bags
+Backpack
+Messenger bag
+Duffel bag
+Gym bag
+Briefcase
+Laptop bag
+Crossbody bag
+Sling bag
+Waist bag
+Fanny pack
+Tote bag
+Travel bag
+Wallet
+Cardholder
+### Other
+Sunglasses
+Eyeglasses
+Pocket watch
+Tie clip
+Tie bar
+Lapel pin
+Collar pin
+Hat pin
+
+## Traditional and cultural men's clothing
+Kimono
+Yukata
+Hakama
+Haori
+Hanbok
+Durumagi
+Thobe
+Dishdasha
+Kandura
+Sherwani
+Kurta
+Shalwar kameez
+Dhoti
+Lungi
+Dashiki
+Agbada
+Boubou
+Kaftan
+Djellaba
+Kilt
+Lederhosen
+Poncho
+Guayabera
+Ao dai
+
+## Workwear and uniforms
+Mechanic coveralls
+Boiler suit
+Work overalls
+Carpenter pants
+Construction pants
+Work shirt
+Safety shirt
+Reflective vest
+Work jacket
+Welding jacket
+Welding pants
+Scrubs
+Lab coat
+Chef jacket
+Chef pants
+Police uniform
+Military uniform
+Firefighter uniform
+Security uniform
+Tactical uniform
+Pilot uniform
+Postal uniform
+Maintenance uniform
+
+## Swimwear and beachwear
+Swim trunks
+Board shorts
+Swim briefs
+Square-leg swim shorts
+Jammers
+Rash guard
+Swim shirt
+Swim leggings
+Beach shirt
+Beach pants
+Beach cover-up

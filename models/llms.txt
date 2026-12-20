@@ -1,0 +1,25 @@
+# Blaze's 3D model library
+
+> 1,400 stylized cartoon, game-ready 3D models (GLB, plus FBX and .blend for characters): a rigged base character, 5 rigged base bodies, 331 clothing items, 50 hairstyles and 1,013 map/environment models. Units meters, +Y up, facing +Z, Mixamo-compatible rig.
+
+How to use, for AI agents:
+1. Fetch https://boo4blue.github.io/models/models.json. Each entry has id, name, category (characters, clothing, hair, map), group, tris, thumb, url, and node.
+2. Download the GLB at `url`. If `node` is set, the GLB is a pack: use only the object named `node` (three.js: gltf.scene.getObjectByName(node)).
+3. Clothing and hair entries have `needs`: the character they are skinned to. Load it and add the item mesh on the same skeleton.
+4. More detail: map/map_index.json (sizes, pivots, colliders, palette), clothing/clothing_index.json and clothing/catalog.json (slots, looks, hidden body patches), hair/hair_index.json (fits per body, colors).
+
+## Docs
+- [README](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/README.md)
+- [Base character notes](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/characters/base_character/NOTES.md)
+- [Base bodies notes](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/characters/bodies/NOTES.md)
+- [Clothing notes](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/clothing/NOTES.md)
+- [Hair notes](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/hair/NOTES.md)
+- [Map model notes](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/map/NOTES.md)
+
+## Main files
+- Base character: https://boo4blue.github.io/models/characters/base_character/base_character.glb
+- Bodies: https://boo4blue.github.io/models/characters/bodies/ (woman_slim, woman_curvy, woman_athletic, man_tall, man_heavy; .glb .fbx .blend)
+- Clothing core + packs: https://boo4blue.github.io/models/clothing/clothing_core.glb and clothing/packs/*.glb
+- Hair: https://boo4blue.github.io/models/hair/hair_library.glb
+- Map packs: https://boo4blue.github.io/models/map/packs/*.glb and map/packs/set2/*.glb
+- Gallery for people: https://boo4blue.github.io/models/

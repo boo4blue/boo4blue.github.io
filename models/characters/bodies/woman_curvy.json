@@ -1,0 +1,30 @@
+{
+ "id": "woman_curvy",
+ "label": "Curvy woman",
+ "skin_srgb": [
+  122,
+  80,
+  54
+ ],
+ "height_m": 1.632,
+ "tris": {
+  "Body": 22016,
+  "Head": 3424,
+  "Face_Eyes": 267,
+  "Face_Brows": 267,
+  "Face_Mouth": 267
+ },
+ "total_tris": 26241,
+ "body_verts": 11033,
+ "shape_keys": [
+  "Weight",
+  "Muscle",
+  "Belly",
+  "Chest",
+  "Hips",
+  "Glutes",
+  "Thighs",
+  "Waist"
+ ],
+ "verts_without_weights": 0
+}

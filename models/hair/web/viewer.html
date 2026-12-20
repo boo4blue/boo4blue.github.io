@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- Hair library viewer. Serve the folder that holds both base-bodies/ and
+     base-character/ over http (for example `npx serve` there) and open
+     base-bodies/hair/web/viewer.html. Not tested in a browser here (no GPU). -->
+<html><head><meta charset="utf-8"><title>Hair library</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;font:14px sans-serif;background:#7a808a}#ui{position:fixed;top:8px;left:8px;background:#fff;padding:8px;border-radius:6px}
+select,input{margin:2px}</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div id="ui">
+Body <select id="body"></select><br>
+Style <select id="style"></select><br>
+Color <select id="color"></select> <input id="custom" type="color" value="#4a3020"><br>
+<label><input id="turn" type="checkbox" checked> turn (to see the sway)</label>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { HairLibrary } from './hair.js';
+
+const BODY_FILES = { base_character: '../../../base-character/base_character.glb', woman_slim: '../../woman_slim.glb',
+  woman_curvy: '../../woman_curvy.glb', woman_athletic: '../../woman_athletic.glb', man_tall: '../../man_tall.glb', man_heavy: '../../man_heavy.glb' };
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x7a808a);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 0.05, 50); cam.position.set(0.6, 1.6, 2.4);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.target.set(0, 1.4, 0); ctl.update();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(-2, 4, 3); scene.add(sun);
+const lib = await HairLibrary.load('../hair_library.glb', '../hair_index.json');
+const $ = (id) => document.getElementById(id);
+for (const b of Object.keys(BODY_FILES)) $('body').add(new Option(lib.index.fit_labels[b], b));
+for (const s of lib.styles) $('style').add(new Option(s.label, s.id));
+for (const c of Object.keys(lib.index.colors)) $('color').add(new Option(c.replace('_', ' '), c));
+$('color').value = lib.index.default_color;
+let body = null, piece = null;
+async function loadBody() {
+  if (body) scene.remove(body);
+  body = (await new GLTFLoader().loadAsync(BODY_FILES[$('body').value])).scene;
+  scene.add(body); equip();
+}
+function equip() { piece = lib.equip(body, $('style').value, { color: $('color').value }); }
+$('body').onchange = loadBody; $('style').onchange = equip;
+$('color').onchange = () => piece.setColor($('color').value);
+$('custom').oninput = () => piece.setColor($('custom').value);
+await loadBody();
+const clock = new THREE.Clock(); let t = 0;
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta(); t += dt;
+  if (body && $('turn').checked) body.rotation.y = Math.sin(t * 1.5) * 0.6;
+  piece?.update(dt);
+  renderer.render(scene, cam);
+});
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script></body></html>

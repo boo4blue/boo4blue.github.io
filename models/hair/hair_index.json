@@ -1,0 +1,981 @@
+{
+ "version": "1.0",
+ "library": "hair_library.glb",
+ "texture": "textures/hair_strands.png",
+ "units": "meters",
+ "canonical": "base_character",
+ "fits": [
+  "base_character",
+  "woman_slim",
+  "woman_curvy",
+  "woman_athletic",
+  "man_tall",
+  "man_heavy"
+ ],
+ "fit_labels": {
+  "base_character": "First guy",
+  "woman_slim": "Slim woman",
+  "woman_curvy": "Curvy woman",
+  "woman_athletic": "Athletic woman",
+  "man_tall": "Tall man",
+  "man_heavy": "Heavy man"
+ },
+ "fit_info": {
+  "base_character": {
+   "detect": {
+    "head_z": 1.3700000047683716,
+    "arm_x": 0.22499999403953552,
+    "hips_z": 0.8299999833106995
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.1085,
+     "rb": 0.0995
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.0968,
+     "rb": 0.0674
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.1085,
+     "rb": 0.0995
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.0968,
+     "rb": 0.0674
+    }
+   ]
+  },
+  "woman_slim": {
+   "detect": {
+    "head_z": 1.308150053024292,
+    "arm_x": 0.18833482265472412,
+    "hips_z": 0.7951499819755554
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.0992,
+     "rb": 0.0881
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.0769,
+     "rb": 0.0552
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.0992,
+     "rb": 0.0881
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.0769,
+     "rb": 0.0552
+    }
+   ]
+  },
+  "woman_curvy": {
+   "detect": {
+    "head_z": 1.2673925161361694,
+    "arm_x": 0.19369907677173615,
+    "hips_z": 0.7624924778938293
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.0993,
+     "rb": 0.1022
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.0974,
+     "rb": 0.0724
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.0993,
+     "rb": 0.1022
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.0974,
+     "rb": 0.0724
+    }
+   ]
+  },
+  "woman_athletic": {
+   "detect": {
+    "head_z": 1.3422825336456299,
+    "arm_x": 0.21068033576011658,
+    "hips_z": 0.8157824873924255
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.104,
+     "rb": 0.0944
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.0918,
+     "rb": 0.0617
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.104,
+     "rb": 0.0944
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.0918,
+     "rb": 0.0617
+    }
+   ]
+  },
+  "man_tall": {
+   "detect": {
+    "head_z": 1.484529972076416,
+    "arm_x": 0.23849999904632568,
+    "hips_z": 0.9121299982070923
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.1103,
+     "rb": 0.1086
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.0879,
+     "rb": 0.0606
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.1103,
+     "rb": 0.1086
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.0879,
+     "rb": 0.0606
+    }
+   ]
+  },
+  "man_heavy": {
+   "detect": {
+    "head_z": 1.311667561531067,
+    "arm_x": 0.23241698741912842,
+    "hips_z": 0.7851674556732178
+   },
+   "capsules": [
+    {
+     "bone": "mixamorig:LeftShoulder",
+     "tail": "mixamorig:LeftArm",
+     "ra": 0.1094,
+     "rb": 0.1268
+    },
+    {
+     "bone": "mixamorig:LeftArm",
+     "tail": "mixamorig:LeftForeArm",
+     "ra": 0.1335,
+     "rb": 0.0917
+    },
+    {
+     "bone": "mixamorig:RightShoulder",
+     "tail": "mixamorig:RightArm",
+     "ra": 0.1094,
+     "rb": 0.1268
+    },
+    {
+     "bone": "mixamorig:RightArm",
+     "tail": "mixamorig:RightForeArm",
+     "ra": 0.1335,
+     "rb": 0.0917
+    }
+   ]
+  }
+ },
+ "colors": {
+  "black": "#26201e",
+  "dark_brown": "#4a3020",
+  "brown": "#70482c",
+  "light_brown": "#9c6e46",
+  "auburn": "#8c3c24",
+  "ginger": "#c4602c",
+  "strawberry_blonde": "#de9668",
+  "blonde": "#e8c480",
+  "platinum": "#f4ecd6",
+  "gray": "#a8a6a4",
+  "white": "#f6f6f4",
+  "blue": "#3c6edc",
+  "pink": "#ec78b0",
+  "purple": "#8250c8",
+  "green": "#46aa6e",
+  "teal": "#28a0aa",
+  "red": "#c82832"
+ },
+ "default_color": "dark_brown",
+ "motion": {
+  "stiffness": 55.0,
+  "damping": 8.0,
+  "max": 0.07,
+  "inertia": 0.35,
+  "pendulum": [
+   0.0,
+   -0.2,
+   -0.08
+  ],
+  "push_full_at": 0.12
+ },
+ "styles": [
+  {
+   "id": "buzz_cut",
+   "label": "Buzz cut",
+   "length": "buzz",
+   "tags": [
+    "short",
+    "clean"
+   ],
+   "swing": false,
+   "triangles": 1498,
+   "vertices": 751,
+   "top_z": 1.765,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "crew_cut",
+   "label": "Crew cut",
+   "length": "short",
+   "tags": [
+    "short",
+    "clean"
+   ],
+   "swing": false,
+   "triangles": 2600,
+   "vertices": 1302,
+   "top_z": 1.78,
+   "lowest_z": 1.338
+  },
+  {
+   "id": "messy_short",
+   "label": "Messy short",
+   "length": "short",
+   "tags": [
+    "short",
+    "messy"
+   ],
+   "swing": false,
+   "triangles": 5508,
+   "vertices": 2878,
+   "top_z": 1.834,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "side_part",
+   "label": "Classic side part",
+   "length": "short",
+   "tags": [
+    "short",
+    "neat"
+   ],
+   "swing": false,
+   "triangles": 5402,
+   "vertices": 2811,
+   "top_z": 1.797,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "spiky",
+   "label": "Spiky",
+   "length": "short",
+   "tags": [
+    "short",
+    "spiky"
+   ],
+   "swing": false,
+   "triangles": 3028,
+   "vertices": 1588,
+   "top_z": 1.891,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "crop_fade",
+   "label": "Textured crop with fade",
+   "length": "short",
+   "tags": [
+    "short",
+    "fade"
+   ],
+   "swing": false,
+   "triangles": 3856,
+   "vertices": 2014,
+   "top_z": 1.808,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "flat_top",
+   "label": "Flat top",
+   "length": "short",
+   "tags": [
+    "short",
+    "retro"
+   ],
+   "swing": false,
+   "triangles": 2400,
+   "vertices": 1202,
+   "top_z": 1.795,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "caesar",
+   "label": "Caesar cut",
+   "length": "short",
+   "tags": [
+    "short",
+    "fringe"
+   ],
+   "swing": false,
+   "triangles": 3654,
+   "vertices": 1925,
+   "top_z": 1.792,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "faux_hawk",
+   "label": "Faux hawk",
+   "length": "short",
+   "tags": [
+    "short",
+    "spiky",
+    "fade"
+   ],
+   "swing": false,
+   "triangles": 2552,
+   "vertices": 1326,
+   "top_z": 1.879,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "mohawk",
+   "label": "Mohawk",
+   "length": "short",
+   "tags": [
+    "short",
+    "punk"
+   ],
+   "swing": false,
+   "triangles": 1570,
+   "vertices": 815,
+   "top_z": 1.906,
+   "lowest_z": 1.401
+  },
+  {
+   "id": "undercut_slick",
+   "label": "Slicked-back undercut",
+   "length": "short",
+   "tags": [
+    "short",
+    "undercut",
+    "slick"
+   ],
+   "swing": false,
+   "triangles": 4164,
+   "vertices": 2160,
+   "top_z": 1.797,
+   "lowest_z": 1.342
+  },
+  {
+   "id": "pompadour",
+   "label": "Pompadour",
+   "length": "short",
+   "tags": [
+    "short",
+    "retro",
+    "volume"
+   ],
+   "swing": false,
+   "triangles": 4062,
+   "vertices": 2121,
+   "top_z": 1.802,
+   "lowest_z": 1.341
+  },
+  {
+   "id": "quiff",
+   "label": "Quiff",
+   "length": "short",
+   "tags": [
+    "short",
+    "volume",
+    "fade"
+   ],
+   "swing": false,
+   "triangles": 3460,
+   "vertices": 1812,
+   "top_z": 1.855,
+   "lowest_z": 1.347
+  },
+  {
+   "id": "long_straight",
+   "label": "Long straight",
+   "length": "long",
+   "tags": [
+    "long",
+    "straight"
+   ],
+   "swing": true,
+   "triangles": 6620,
+   "vertices": 3392,
+   "top_z": 1.786,
+   "lowest_z": 0.971
+  },
+  {
+   "id": "bob",
+   "label": "Bob with bangs",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "bob",
+    "bangs"
+   ],
+   "swing": false,
+   "triangles": 6900,
+   "vertices": 3552,
+   "top_z": 1.795,
+   "lowest_z": 1.348
+  },
+  {
+   "id": "pixie",
+   "label": "Pixie cut",
+   "length": "short",
+   "tags": [
+    "short",
+    "pixie",
+    "bangs"
+   ],
+   "swing": false,
+   "triangles": 4374,
+   "vertices": 2285,
+   "top_z": 1.794,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "long_bangs",
+   "label": "Long with blunt bangs",
+   "length": "long",
+   "tags": [
+    "long",
+    "straight",
+    "bangs"
+   ],
+   "swing": true,
+   "triangles": 6096,
+   "vertices": 3132,
+   "top_z": 1.785,
+   "lowest_z": 1.03
+  },
+  {
+   "id": "long_side_part",
+   "label": "Long side part",
+   "length": "long",
+   "tags": [
+    "long",
+    "straight",
+    "side part"
+   ],
+   "swing": true,
+   "triangles": 6518,
+   "vertices": 3341,
+   "top_z": 1.793,
+   "lowest_z": 0.986
+  },
+  {
+   "id": "long_wavy",
+   "label": "Long wavy",
+   "length": "long",
+   "tags": [
+    "long",
+    "wavy"
+   ],
+   "swing": true,
+   "triangles": 5966,
+   "vertices": 3057,
+   "top_z": 1.786,
+   "lowest_z": 0.969
+  },
+  {
+   "id": "long_curly",
+   "label": "Long curly",
+   "length": "long",
+   "tags": [
+    "long",
+    "curly"
+   ],
+   "swing": true,
+   "triangles": 7548,
+   "vertices": 3828,
+   "top_z": 1.801,
+   "lowest_z": 1.019
+  },
+  {
+   "id": "long_layered",
+   "label": "Long layered",
+   "length": "long",
+   "tags": [
+    "long",
+    "layered"
+   ],
+   "swing": true,
+   "triangles": 6518,
+   "vertices": 3341,
+   "top_z": 1.802,
+   "lowest_z": 0.956
+  },
+  {
+   "id": "curtains",
+   "label": "Curtain bangs",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "middle part"
+   ],
+   "swing": false,
+   "triangles": 5580,
+   "vertices": 2872,
+   "top_z": 1.789,
+   "lowest_z": 1.348
+  },
+  {
+   "id": "shaggy",
+   "label": "Shag",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "messy",
+    "layered"
+   ],
+   "swing": true,
+   "triangles": 6886,
+   "vertices": 3559,
+   "top_z": 1.795,
+   "lowest_z": 1.247
+  },
+  {
+   "id": "mullet",
+   "label": "Mullet",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "retro"
+   ],
+   "swing": true,
+   "triangles": 5684,
+   "vertices": 2950,
+   "top_z": 1.808,
+   "lowest_z": 1.135
+  },
+  {
+   "id": "lob",
+   "label": "Long bob",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "bob"
+   ],
+   "swing": true,
+   "triangles": 6480,
+   "vertices": 3322,
+   "top_z": 1.798,
+   "lowest_z": 1.216
+  },
+  {
+   "id": "medium_wavy",
+   "label": "Medium wavy",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "wavy"
+   ],
+   "swing": true,
+   "triangles": 6314,
+   "vertices": 3235,
+   "top_z": 1.792,
+   "lowest_z": 1.152
+  },
+  {
+   "id": "slick_back",
+   "label": "Slicked back",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "slick"
+   ],
+   "swing": false,
+   "triangles": 5608,
+   "vertices": 2898,
+   "top_z": 1.791,
+   "lowest_z": 1.348
+  },
+  {
+   "id": "short_afro",
+   "label": "Short afro",
+   "length": "short",
+   "tags": [
+    "short",
+    "afro",
+    "coily"
+   ],
+   "swing": false,
+   "triangles": 5500,
+   "vertices": 2750,
+   "top_z": 1.83,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "big_afro",
+   "label": "Big afro",
+   "length": "medium",
+   "tags": [
+    "afro",
+    "coily",
+    "volume"
+   ],
+   "swing": false,
+   "triangles": 7000,
+   "vertices": 3478,
+   "top_z": 1.935,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "afro_puff",
+   "label": "Afro puff",
+   "length": "medium",
+   "tags": [
+    "afro",
+    "coily",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 7370,
+   "vertices": 3767,
+   "top_z": 1.965,
+   "lowest_z": 1.349
+  },
+  {
+   "id": "two_puffs",
+   "label": "Two puffs",
+   "length": "medium",
+   "tags": [
+    "afro",
+    "coily",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 6086,
+   "vertices": 3117,
+   "top_z": 1.873,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "curly_top_fade",
+   "label": "Curly top with fade",
+   "length": "short",
+   "tags": [
+    "short",
+    "curly",
+    "fade"
+   ],
+   "swing": false,
+   "triangles": 4900,
+   "vertices": 2454,
+   "top_z": 1.809,
+   "lowest_z": 1.342
+  },
+  {
+   "id": "curly_bob",
+   "label": "Curly bob",
+   "length": "medium",
+   "tags": [
+    "medium",
+    "curly",
+    "bob"
+   ],
+   "swing": false,
+   "triangles": 7678,
+   "vertices": 3913,
+   "top_z": 1.813,
+   "lowest_z": 1.324
+  },
+  {
+   "id": "short_twists",
+   "label": "Short twists",
+   "length": "short",
+   "tags": [
+    "short",
+    "twists",
+    "coily"
+   ],
+   "swing": false,
+   "triangles": 5316,
+   "vertices": 2784,
+   "top_z": 1.83,
+   "lowest_z": 1.342
+  },
+  {
+   "id": "bantu_knots",
+   "label": "Bantu knots",
+   "length": "short",
+   "tags": [
+    "short",
+    "knots",
+    "coily"
+   ],
+   "swing": false,
+   "triangles": 4532,
+   "vertices": 2292,
+   "top_z": 1.831,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "locs",
+   "label": "Locs",
+   "length": "long",
+   "tags": [
+    "long",
+    "locs"
+   ],
+   "swing": true,
+   "triangles": 6072,
+   "vertices": 3124,
+   "top_z": 1.814,
+   "lowest_z": 1.072
+  },
+  {
+   "id": "cornrows",
+   "label": "Cornrows",
+   "length": "short",
+   "tags": [
+    "short",
+    "braids",
+    "cornrows"
+   ],
+   "swing": true,
+   "triangles": 7548,
+   "vertices": 3810,
+   "top_z": 1.777,
+   "lowest_z": 1.201
+  },
+  {
+   "id": "single_braid",
+   "label": "Single braid",
+   "length": "long",
+   "tags": [
+    "long",
+    "braid"
+   ],
+   "swing": true,
+   "triangles": 6544,
+   "vertices": 3362,
+   "top_z": 1.781,
+   "lowest_z": 1.113
+  },
+  {
+   "id": "two_braids",
+   "label": "Two braids",
+   "length": "long",
+   "tags": [
+    "long",
+    "braids"
+   ],
+   "swing": true,
+   "triangles": 5310,
+   "vertices": 2725,
+   "top_z": 1.767,
+   "lowest_z": 1.131
+  },
+  {
+   "id": "box_braids",
+   "label": "Box braids",
+   "length": "long",
+   "tags": [
+    "long",
+    "braids"
+   ],
+   "swing": true,
+   "triangles": 7888,
+   "vertices": 4002,
+   "top_z": 1.797,
+   "lowest_z": 0.943
+  },
+  {
+   "id": "high_ponytail",
+   "label": "High ponytail",
+   "length": "long",
+   "tags": [
+    "long",
+    "ponytail",
+    "updo"
+   ],
+   "swing": true,
+   "triangles": 7678,
+   "vertices": 3971,
+   "top_z": 1.798,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "low_ponytail",
+   "label": "Low ponytail",
+   "length": "long",
+   "tags": [
+    "long",
+    "ponytail",
+    "updo"
+   ],
+   "swing": true,
+   "triangles": 6140,
+   "vertices": 3180,
+   "top_z": 1.781,
+   "lowest_z": 1.142
+  },
+  {
+   "id": "side_ponytail",
+   "label": "Side ponytail",
+   "length": "long",
+   "tags": [
+    "long",
+    "ponytail",
+    "updo"
+   ],
+   "swing": true,
+   "triangles": 7432,
+   "vertices": 3844,
+   "top_z": 1.779,
+   "lowest_z": 1.2
+  },
+  {
+   "id": "pigtails",
+   "label": "Low pigtails",
+   "length": "long",
+   "tags": [
+    "long",
+    "pigtails",
+    "updo"
+   ],
+   "swing": true,
+   "triangles": 5172,
+   "vertices": 2692,
+   "top_z": 1.776,
+   "lowest_z": 1.195
+  },
+  {
+   "id": "twin_tails",
+   "label": "High twin tails",
+   "length": "long",
+   "tags": [
+    "long",
+    "pigtails",
+    "updo"
+   ],
+   "swing": true,
+   "triangles": 5484,
+   "vertices": 2846,
+   "top_z": 1.773,
+   "lowest_z": 1.188
+  },
+  {
+   "id": "space_buns",
+   "label": "Space buns",
+   "length": "medium",
+   "tags": [
+    "buns",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 3206,
+   "vertices": 1667,
+   "top_z": 1.831,
+   "lowest_z": 1.345
+  },
+  {
+   "id": "top_bun",
+   "label": "Top bun",
+   "length": "medium",
+   "tags": [
+    "bun",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 5238,
+   "vertices": 2719,
+   "top_z": 1.888,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "low_bun",
+   "label": "Low bun",
+   "length": "medium",
+   "tags": [
+    "bun",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 6398,
+   "vertices": 3299,
+   "top_z": 1.783,
+   "lowest_z": 1.343
+  },
+  {
+   "id": "man_bun",
+   "label": "Man bun with undercut",
+   "length": "medium",
+   "tags": [
+    "bun",
+    "undercut",
+    "updo"
+   ],
+   "swing": false,
+   "triangles": 2856,
+   "vertices": 1470,
+   "top_z": 1.82,
+   "lowest_z": 1.347
+  },
+  {
+   "id": "half_up",
+   "label": "Half up, half down",
+   "length": "long",
+   "tags": [
+    "long",
+    "half up"
+   ],
+   "swing": true,
+   "triangles": 4996,
+   "vertices": 2590,
+   "top_z": 1.789,
+   "lowest_z": 1.0
+  }
+ ]
+}

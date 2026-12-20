@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Wardrobe viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1d2027; color: #eee; font: 14px system-ui, sans-serif; }
+  #app { display: flex; height: 100%; }
+  #view { flex: 1; position: relative; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #panel { width: 300px; overflow-y: auto; background: #262a33; padding: 12px; box-sizing: border-box; }
+  #panel h2 { font-size: 16px; margin: 4px 0 10px; }
+  .slot { margin-bottom: 10px; }
+  .slot label { display: block; font-size: 12px; color: #aab; margin-bottom: 3px; text-transform: capitalize; }
+  select, button { width: 100%; background: #333846; color: #eee; border: 1px solid #454b5c; border-radius: 6px; padding: 6px; font-size: 14px; }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; }
+  #stats { position: absolute; left: 10px; bottom: 10px; font-size: 12px; color: #ccd; background: #0008; padding: 6px 8px; border-radius: 6px; }
+  #loading { position: absolute; inset: 0; display: grid; place-items: center; font-size: 18px; }
+  @media (max-width: 700px) {
+    #app { flex-direction: column; }
+    #view { height: 58%; flex: none; }
+    #panel { width: 100%; flex: 1; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <div id="view"><div id="loading">Loading the wardrobe...</div><div id="stats"></div></div>
+  <div id="panel">
+    <h2>Wardrobe</h2>
+    <div class="row" style="margin-bottom:12px">
+      <button id="pose">Arms down</button>
+      <button id="clear">Undress</button>
+    </div>
+    <div id="slots"></div>
+  </div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Wardrobe } from './clothing.js';
+
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2b2f39);
+const camera = new THREE.PerspectiveCamera(35, 1, 0.05, 50);
+camera.position.set(1.6, 1.3, 3.4);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.95, 0);
+controls.update();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-2, 4, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfd4ff, 1.2); rim.position.set(2, 3, -3); scene.add(rim);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2, 48), new THREE.MeshStandardMaterial({ color: 0x3a3f4b }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+
+function resize() {
+  const r = view.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false);
+  camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+const wardrobe = await Wardrobe.load('../clothing_library.glb', '../catalog.json');
+document.getElementById('loading').remove();
+const guy = wardrobe.createCharacter();
+scene.add(guy.root);
+
+// one picker per slot
+const bySlot = {};
+for (const [id, it] of Object.entries(wardrobe.items)) (bySlot[it.slot] ??= []).push(id);
+const catItems = wardrobe.catalog?.items || {};
+const slotsDiv = document.getElementById('slots');
+const pickers = {};
+for (const slot of (wardrobe.catalog?.slots || Object.keys(bySlot))) {
+  if (!bySlot[slot]) continue;
+  const div = document.createElement('div'); div.className = 'slot';
+  div.innerHTML = `<label>${slot.replace('_', ' ')}</label><div class="row"><select class="item"></select><select class="look"></select></div>`;
+  const itemSel = div.querySelector('.item'), lookSel = div.querySelector('.look');
+  itemSel.append(new Option('none', ''));
+  for (const id of bySlot[slot]) itemSel.append(new Option(catItems[id]?.name || id, id));
+  itemSel.onchange = async () => {
+    const id = itemSel.value;
+    for (const other of bySlot[slot]) guy.unequip(other, false);
+    lookSel.innerHTML = '';
+    if (id) {
+      for (const l of wardrobe.items[id].looks) lookSel.append(new Option(l.replaceAll('_', ' '), l));
+      await guy.equip(id, lookSel.value);
+    }
+    guy.refresh(); syncAll(); stats();
+  };
+  lookSel.onchange = async () => { if (itemSel.value) { await guy.setLook(itemSel.value, lookSel.value); stats(); } };
+  pickers[slot] = { itemSel, lookSel };
+  slotsDiv.append(div);
+}
+function syncAll() {   // equipping a coverall can free other slots
+  for (const [slot, p] of Object.entries(pickers)) {
+    const worn = guy.equipped[slot];
+    if ((worn || '') !== p.itemSel.value && !(worn && wardrobe.items[worn].slot !== slot)) {
+      p.itemSel.value = worn || ''; if (!worn) p.lookSel.innerHTML = '';
+    }
+  }
+}
+function stats() {
+  let tris = 0;
+  for (const id of guy.worn()) tris += guy.meshes[id].geometry.index.count / 3;
+  document.getElementById('stats').textContent =
+    `Worn: ${guy.worn().length} items, ${tris.toLocaleString()} triangles (body hidden where covered)`;
+}
+async function wear(list) {
+  for (const [id, look] of list) if (wardrobe.items[id]) {
+    await guy.equip(id, look);
+    const p = pickers[wardrobe.items[id].slot];
+    p.itemSel.value = id; p.lookSel.innerHTML = '';
+    for (const l of wardrobe.items[id].looks) p.lookSel.append(new Option(l.replaceAll('_', ' '), l));
+    p.lookSel.value = look;
+  }
+  stats();
+}
+await wear([['tee_crew', 'graphic_sunset'], ['jeans_straight', 'mid_wash'], ['sneakers', 'white_red'], ['cap_baseball', 'navy_badge']]);
+
+document.getElementById('clear').onclick = () => {
+  for (const id of guy.worn()) guy.unequip(id, false);
+  guy.refresh();
+  for (const p of Object.values(pickers)) { p.itemSel.value = ''; p.lookSel.innerHTML = ''; }
+  stats();
+};
+let down = false;
+document.getElementById('pose').onclick = (e) => {
+  down = !down; e.target.textContent = down ? 'T-pose' : 'Arms down';
+  for (const [n, s] of [['mixamorigLeftArm', 1], ['mixamorigRightArm', -1]]) {
+    const b = guy.model.getObjectByName(n);
+    b.rotation.set(0, 0, 0);
+    if (down) b.rotateOnWorldAxis(new THREE.Vector3(0, 0, 1), -s * 1.15);
+  }
+};
+
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

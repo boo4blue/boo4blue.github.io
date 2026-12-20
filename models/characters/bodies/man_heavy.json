@@ -1,0 +1,30 @@
+{
+ "id": "man_heavy",
+ "label": "Heavy man",
+ "skin_srgb": [
+  224,
+  172,
+  136
+ ],
+ "height_m": 1.692,
+ "tris": {
+  "Body": 22016,
+  "Head": 3424,
+  "Face_Eyes": 250,
+  "Face_Brows": 250,
+  "Face_Mouth": 250
+ },
+ "total_tris": 26190,
+ "body_verts": 11033,
+ "shape_keys": [
+  "Weight",
+  "Muscle",
+  "Belly",
+  "Chest",
+  "Hips",
+  "Glutes",
+  "Thighs",
+  "Waist"
+ ],
+ "verts_without_weights": 0
+}

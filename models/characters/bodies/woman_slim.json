@@ -1,0 +1,30 @@
+{
+ "id": "woman_slim",
+ "label": "Slim woman",
+ "skin_srgb": [
+  236,
+  196,
+  170
+ ],
+ "height_m": 1.679,
+ "tris": {
+  "Body": 22016,
+  "Head": 3424,
+  "Face_Eyes": 268,
+  "Face_Brows": 268,
+  "Face_Mouth": 268
+ },
+ "total_tris": 26244,
+ "body_verts": 11033,
+ "shape_keys": [
+  "Weight",
+  "Muscle",
+  "Belly",
+  "Chest",
+  "Hips",
+  "Glutes",
+  "Thighs",
+  "Waist"
+ ],
+ "verts_without_weights": 0
+}

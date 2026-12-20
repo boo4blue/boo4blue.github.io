@@ -1,0 +1,30 @@
+{
+ "id": "man_tall",
+ "label": "Tall slim man",
+ "skin_srgb": [
+  92,
+  60,
+  42
+ ],
+ "height_m": 1.898,
+ "tris": {
+  "Body": 22016,
+  "Head": 3424,
+  "Face_Eyes": 260,
+  "Face_Brows": 260,
+  "Face_Mouth": 260
+ },
+ "total_tris": 26220,
+ "body_verts": 11033,
+ "shape_keys": [
+  "Weight",
+  "Muscle",
+  "Belly",
+  "Chest",
+  "Hips",
+  "Glutes",
+  "Thighs",
+  "Waist"
+ ],
+ "verts_without_weights": 0
+}
