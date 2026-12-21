@@ -5,7 +5,7 @@ Machine-readable list of every model: https://boo4blue.github.io/models/models.j
 Guide for AI agents: https://boo4blue.github.io/models/llms.txt
 Raw files: https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/
 
-3,877 game-ready models, all made by script (Blender or three.js generators):
+6,435 game-ready models, all made by script (Blender or three.js generators):
 
 | Section | Count | Main file(s) |
 |---|---|---|
@@ -14,8 +14,8 @@ Raw files: https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/mo
 | Clothing | 331 items, 1,327 looks | `clothing/packs/<pack>.glb` + `clothing/clothing_core.glb` |
 | Hairstyles | 50 | `hair/hair_library.glb` |
 | Map models | 1,013 | `map/packs/<category>.glb`, `map/packs/set2/<category>.glb` |
-| Horror monsters (work in progress) | 6 so far, 50 planned | `monsters/<id>/<id>.glb` (.fbx, .blend) |
-| Tree Evolution game models | 2,470 | `tree-evolution/**/*.glb` bundles, one glTF scene per model |
+| Horror monsters (work in progress) | 14 so far, 50 planned | `monsters/<id>/<id>.glb` (.fbx and .blend in boo4blue/Models) |
+| Tree Evolution game models | 5,020 | `tree-evolution/**` (bundles + single GLBs); 1,070 heavy walk-in buildings and animated townspeople are in https://github.com/boo4blue/Models |
 | Goblin clicker | 1 | `other-games/goblin-clicker/grass_lite.glb` |
 
 ## Conventions

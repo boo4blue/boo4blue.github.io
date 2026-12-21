@@ -1,0 +1,44 @@
+{
+ "id": "hollow_grin",
+ "name": "Hollow Grin",
+ "category": "stretched humanoid",
+ "blurb": "A starved body whose lower jaw hangs open down to its chest. Skin has grown over where its eyes were.",
+ "tags": [
+  "mouth",
+  "eyeless",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 66,
+ "deform_bones": 52,
+ "tris": 30000,
+ "verts": 14996,
+ "height_m": 1.915,
+ "size": [
+  2.187,
+  1.915,
+  0.323
+ ],
+ "min_y": -0.006,
+ "textures": [
+  "hollow_grin_basecolor.png",
+  "hollow_grin_normal.png",
+  "hollow_grin_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/hollow_grin/hollow_grin.glb",
+  "fbx": "monsters/hollow_grin/hollow_grin.fbx",
+  "blend": "monsters/hollow_grin/hollow_grin.blend"
+ },
+ "build_seconds": 198.3,
+ "sizes_mb": {
+  "glb": 1.95,
+  "fbx": 6.99,
+  "blend": 6.71
+ }
+}

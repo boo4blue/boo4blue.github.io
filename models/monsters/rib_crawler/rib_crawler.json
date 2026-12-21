@@ -1,0 +1,45 @@
+{
+ "id": "rib_crawler",
+ "name": "Rib Crawler",
+ "category": "crawler",
+ "blurb": "A long spine with a skull on the front, scuttling on its own ribs, strips of dried flesh still hanging off it.",
+ "tags": [
+  "bones",
+  "crawler",
+  "fast"
+ ],
+ "rig": "centipede",
+ "bones": 147,
+ "deform_bones": 119,
+ "tris": 30000,
+ "verts": 15002,
+ "height_m": 0.528,
+ "size": [
+  0.799,
+  0.528,
+  2.35
+ ],
+ "min_y": 0.006,
+ "textures": [
+  "rib_crawler_basecolor.png",
+  "rib_crawler_emission.png",
+  "rib_crawler_normal.png",
+  "rib_crawler_roughness.png"
+ ],
+ "emissive": true,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/rib_crawler/rib_crawler.glb",
+  "fbx": "monsters/rib_crawler/rib_crawler.fbx",
+  "blend": "monsters/rib_crawler/rib_crawler.blend"
+ },
+ "build_seconds": 234.9,
+ "sizes_mb": {
+  "glb": 2.73,
+  "fbx": 10.0,
+  "blend": 9.14
+ }
+}

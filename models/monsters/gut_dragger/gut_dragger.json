@@ -1,0 +1,44 @@
+{
+ "id": "gut_dragger",
+ "name": "Gut Dragger",
+ "category": "crawler",
+ "blurb": "No legs, just a torso hauling itself along on two massive arms, a long tail of bowel trailing behind.",
+ "tags": [
+  "crawler",
+  "gore",
+  "arms"
+ ],
+ "rig": "dragger",
+ "bones": 51,
+ "deform_bones": 38,
+ "tris": 34000,
+ "verts": 17000,
+ "height_m": 1.027,
+ "size": [
+  1.873,
+  1.027,
+  2.967
+ ],
+ "min_y": -0.053,
+ "textures": [
+  "gut_dragger_basecolor.png",
+  "gut_dragger_normal.png",
+  "gut_dragger_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/gut_dragger/gut_dragger.glb",
+  "fbx": "monsters/gut_dragger/gut_dragger.fbx",
+  "blend": "monsters/gut_dragger/gut_dragger.blend"
+ },
+ "build_seconds": 195.1,
+ "sizes_mb": {
+  "glb": 2.54,
+  "fbx": 12.06,
+  "blend": 11.85
+ }
+}

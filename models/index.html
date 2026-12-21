@@ -91,7 +91,7 @@ let data, cat = 'characters', group = null, shown = PAGE;
 
 data = await (await fetch('models.json')).json();
 const c = data.counts;
-$('sub').textContent = `${data.total.toLocaleString()} game-ready models: ${c.characters} characters, ${c.clothing} clothing items, ${c.hair} hairstyles, ${c.map.toLocaleString()} map models, ${c.monsters || 0} horror monsters (more coming), ${(c.tree_evolution || 0).toLocaleString()} Tree Evolution models.`;
+$('sub').textContent = `${data.total.toLocaleString()} game-ready models: ${c.characters} characters, ${c.clothing} clothing items, ${c.hair} hairstyles, ${c.map.toLocaleString()} map models, ${c.monsters || 0} horror monsters (more coming), ${(c.tree_evolution || 0).toLocaleString()} Tree Evolution models (walk-in buildings, townspeople, props and more).`;
 
 for (const [id, label] of TABS) {
   const b = document.createElement('button'); b.className = 'tab'; b.dataset.cat = id;
@@ -190,7 +190,10 @@ async function open(m) {
         const b = await get(m.category === 'clothing' ? data.base_url + 'clothing/clothing_core.glb' : m.needs); if (my !== token) return;
         group.add(b.scene);
       }
-    } else group.add(g.scene);
+    } else {
+      group.add(g.scene);
+      if (g.animations.length) { mixer = new THREE.AnimationMixer(g.scene); const a = g.animations.find((x) => /^(idle|walk)$/.test(x.name)) || g.animations[0]; mixer.clipAction(a).play(); }
+    }
     root = group; scene.add(root); frame(root); $('st').textContent = 'Drag to turn, scroll or pinch to zoom';
   } catch (e) { $('st').textContent = 'Could not load the preview: ' + e.message; }
 }
@@ -203,7 +206,7 @@ function side(m) {
   return `<h2>${esc(m.name)}</h2><div class="m" style="color:var(--dim)">${esc(m.category)} / ${esc(m.group.replace(/_/g, ' '))}</div>
   <table>${row('id', `<code>${esc(m.id)}</code>`)}${row('node', m.node ? `<code>${esc(m.node)}</code>` : 'whole file')}${row('triangles', m.tris.toLocaleString())}
   ${row('size', m.size_m ? m.size_m.map((v) => v.toFixed(2)).join(' × ') + ' m' : (m.height_m ? m.height_m.toFixed(2) + ' m tall' : ''))}
-  ${row('slot', m.slot && esc(m.slot))}${row('tags', m.tags && esc(m.tags.join(', ')))}${row('scene', m.scene && `<code>${esc(m.scene)}</code>`)}${row('clips', m.clips && esc(m.clips.join(', ')))}${row('sliders', m.shape_keys && esc(m.shape_keys.join(', ')))}
+  ${row('slot', m.slot && esc(m.slot))}${row('tags', m.tags && esc(m.tags.join(', ')))}${row('scene', m.scene && `<code>${esc(m.scene)}</code>`)}${row('clips', m.clips && esc(m.clips.join(', ')))}${row('rooms', m.rooms)}${row('stored in', m.hosted_in && `<a style="color:var(--accent2)" href="${m.hosted_in}">boo4blue/Models</a>`)}${row('sliders', m.shape_keys && esc(m.shape_keys.join(', ')))}
   ${row('file', `${esc(m.file)} (${m.size_mb} MB)`)}</table>
   ${m.looks ? `<div style="font-size:13px;color:var(--dim)">Looks (${m.looks.length}):</div>${looks}` : ''}
   ${files}<button class="btn" id="cp">Copy download link</button>

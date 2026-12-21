@@ -1,0 +1,44 @@
+{
+ "id": "limb_heap",
+ "name": "Limb Heap",
+ "category": "flesh abomination",
+ "blurb": "A mound of fused bodies that walks on a ring of human arms. A round mouth gapes in the top of the pile.",
+ "tags": [
+  "arms",
+  "mound",
+  "mouth"
+ ],
+ "rig": "radial",
+ "bones": 182,
+ "deform_bones": 121,
+ "tris": 40000,
+ "verts": 20050,
+ "height_m": 0.998,
+ "size": [
+  2.538,
+  0.998,
+  2.527
+ ],
+ "min_y": -0.008,
+ "textures": [
+  "limb_heap_basecolor.png",
+  "limb_heap_normal.png",
+  "limb_heap_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/limb_heap/limb_heap.glb",
+  "fbx": "monsters/limb_heap/limb_heap.fbx",
+  "blend": "monsters/limb_heap/limb_heap.blend"
+ },
+ "build_seconds": 471.9,
+ "sizes_mb": {
+  "glb": 3.16,
+  "fbx": 14.37,
+  "blend": 13.32
+ }
+}

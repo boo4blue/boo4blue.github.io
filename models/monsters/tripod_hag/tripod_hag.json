@@ -1,0 +1,44 @@
+{
+ "id": "tripod_hag",
+ "name": "Tripod Hag",
+ "category": "multi-limbed",
+ "blurb": "A hunched body held three meters up on three jointed stilt-legs, a cloud of thin arms hanging down beneath it.",
+ "tags": [
+  "tall",
+  "arms",
+  "multi-limbed"
+ ],
+ "rig": "tripod",
+ "bones": 42,
+ "deform_bones": 29,
+ "tris": 34000,
+ "verts": 16976,
+ "height_m": 2.952,
+ "size": [
+  2.709,
+  2.952,
+  2.349
+ ],
+ "min_y": 0.007,
+ "textures": [
+  "tripod_hag_basecolor.png",
+  "tripod_hag_normal.png",
+  "tripod_hag_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/tripod_hag/tripod_hag.glb",
+  "fbx": "monsters/tripod_hag/tripod_hag.fbx",
+  "blend": "monsters/tripod_hag/tripod_hag.blend"
+ },
+ "build_seconds": 225.7,
+ "sizes_mb": {
+  "glb": 2.55,
+  "fbx": 10.56,
+  "blend": 10.43
+ }
+}

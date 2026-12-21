@@ -12,14 +12,14 @@
  "bones": 20,
  "deform_bones": 15,
  "tris": 34000,
- "verts": 16942,
- "height_m": 1.121,
+ "verts": 17004,
+ "height_m": 1.07,
  "size": [
-  1.263,
-  1.121,
-  3.814
+  1.241,
+  1.07,
+  3.733
  ],
- "min_y": 0.098,
+ "min_y": 0.149,
  "textures": [
   "deep_lure_basecolor.png",
   "deep_lure_emission.png",
@@ -30,16 +30,16 @@
  "idle_frames": 72,
  "fps": 24,
  "floor": true,
- "quick": true,
+ "quick": false,
  "files": {
   "glb": "monsters/deep_lure/deep_lure.glb",
   "fbx": "monsters/deep_lure/deep_lure.fbx",
   "blend": "monsters/deep_lure/deep_lure.blend"
  },
- "build_seconds": 59.3,
+ "build_seconds": 217.2,
  "sizes_mb": {
-  "glb": 1.74,
-  "fbx": 4.06,
-  "blend": 4.08
+  "glb": 2.2,
+  "fbx": 10.06,
+  "blend": 10.07
  }
 }

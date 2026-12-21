@@ -1,12 +1,14 @@
 # Blaze's 3D model library
 
-> 3,877 game-ready 3D models (GLB, plus FBX and .blend for characters and monsters): a rigged base character, 5 rigged base bodies, 331 clothing items, 50 hairstyles, 1,013 map/environment models, horror monsters (work in progress) and 2,470 models from the game Tree Evolution. Units meters, +Y up, facing +Z (Tree Evolution models face +X), Mixamo-compatible rig.
+> 6,435 game-ready 3D models (GLB, plus FBX and .blend for characters and monsters): a rigged base character, 5 rigged base bodies, 331 clothing items, 50 hairstyles, 1,013 map/environment models, horror monsters (work in progress) and 5,020 models from the game Tree Evolution, including walk-in buildings and animated townspeople. Units meters, +Y up, facing +Z (Tree Evolution models face +X), Mixamo-compatible rig.
 
 How to use, for AI agents:
 1. Fetch https://boo4blue.github.io/models/models.json. Each entry has id, name, category (characters, clothing, hair, map), group, tris, thumb, url, and node.
 2. Download the GLB at `url`. If `scene` is set, the GLB is a bundle: use the glTF scene with that name (three.js: gltf.scenes.find(s => s.name === scene)). Else if `node` is set, the GLB is a pack: use only the object named `node` (gltf.scene.getObjectByName(node)).
 3. Clothing and hair entries have `needs`: the character they are skinned to. Load it and add the item mesh on the same skeleton.
 4. More detail: map/map_index.json (sizes, pivots, colliders, palette), clothing/clothing_index.json and clothing/catalog.json (slots, looks, hidden body patches), hair/hair_index.json (fits per body, colors).
+
+5. Some big files (Tree Evolution buildings and townspeople, monster FBX/.blend) are stored in https://github.com/boo4blue/Models; their `url` already points there (raw.githubusercontent.com, CORS-enabled).
 
 ## Docs
 - [README](https://raw.githubusercontent.com/boo4blue/boo4blue.github.io/main/models/README.md)

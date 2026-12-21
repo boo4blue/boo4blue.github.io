@@ -1,0 +1,45 @@
+{
+ "id": "toothed_weaver",
+ "name": "Toothed Weaver",
+ "category": "spider",
+ "blurb": "A spider the size of a car. Under its cluster of eyes, a human mouth full of human teeth.",
+ "tags": [
+  "spider",
+  "eyes",
+  "big"
+ ],
+ "rig": "spider",
+ "bones": 45,
+ "deform_bones": 35,
+ "tris": 38000,
+ "verts": 18996,
+ "height_m": 1.276,
+ "size": [
+  2.937,
+  1.276,
+  2.572
+ ],
+ "min_y": -0.002,
+ "textures": [
+  "toothed_weaver_basecolor.png",
+  "toothed_weaver_emission.png",
+  "toothed_weaver_normal.png",
+  "toothed_weaver_roughness.png"
+ ],
+ "emissive": true,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/toothed_weaver/toothed_weaver.glb",
+  "fbx": "monsters/toothed_weaver/toothed_weaver.fbx",
+  "blend": "monsters/toothed_weaver/toothed_weaver.blend"
+ },
+ "build_seconds": 444.0,
+ "sizes_mb": {
+  "glb": 2.96,
+  "fbx": 11.49,
+  "blend": 11.32
+ }
+}

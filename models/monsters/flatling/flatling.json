@@ -1,0 +1,44 @@
+{
+ "id": "flatling",
+ "name": "Flatling",
+ "category": "crawler",
+ "blurb": "A flat sheet of skin the size of a rug that slides under doors, fringed with dozens of human fingers.",
+ "tags": [
+  "flat",
+  "fingers",
+  "crawler"
+ ],
+ "rig": "flat",
+ "bones": 110,
+ "deform_bones": 73,
+ "tris": 26000,
+ "verts": 13038,
+ "height_m": 0.156,
+ "size": [
+  1.522,
+  0.156,
+  1.922
+ ],
+ "min_y": 0.001,
+ "textures": [
+  "flatling_basecolor.png",
+  "flatling_normal.png",
+  "flatling_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/flatling/flatling.glb",
+  "fbx": "monsters/flatling/flatling.fbx",
+  "blend": "monsters/flatling/flatling.blend"
+ },
+ "build_seconds": 264.3,
+ "sizes_mb": {
+  "glb": 2.21,
+  "fbx": 12.24,
+  "blend": 11.65
+ }
+}

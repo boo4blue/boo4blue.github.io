@@ -1,0 +1,44 @@
+{
+ "id": "knotted",
+ "name": "The Knotted",
+ "category": "twisted humanoid",
+ "blurb": "Limbs wrung like wet cloth, joints swollen with growths, one eye left in a face wrapped in folds.",
+ "tags": [
+  "twisted",
+  "tumors",
+  "humanoid"
+ ],
+ "rig": "humanoid",
+ "bones": 66,
+ "deform_bones": 52,
+ "tris": 34000,
+ "verts": 16994,
+ "height_m": 1.788,
+ "size": [
+  1.977,
+  1.788,
+  0.332
+ ],
+ "min_y": -0.01,
+ "textures": [
+  "knotted_basecolor.png",
+  "knotted_normal.png",
+  "knotted_roughness.png"
+ ],
+ "emissive": false,
+ "idle_frames": 72,
+ "fps": 24,
+ "floor": true,
+ "quick": false,
+ "files": {
+  "glb": "monsters/knotted/knotted.glb",
+  "fbx": "monsters/knotted/knotted.fbx",
+  "blend": "monsters/knotted/knotted.blend"
+ },
+ "build_seconds": 275.6,
+ "sizes_mb": {
+  "glb": 2.72,
+  "fbx": 12.81,
+  "blend": 12.52
+ }
+}
