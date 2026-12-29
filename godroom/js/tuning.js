@@ -357,6 +357,16 @@ export const XRAY = { ghost: .12, pulse: 5, glow: 1.4, sick: .7, views: [['skin'
 // himGap: space kept around him. lift: height above the floor it appears at. drop: how far it falls in. preview: seconds the see-through preview shows. furnitureKg: this heavy faces you.
 export const SPAWN = { ahead: 1.1, bigAhead: 1.7, rings: 6, tries: 12, step: .55, gap: .03, himGap: .35, lift: .02, drop: .12, preview: .35, furnitureKg: 15, ghost: '#7fd4ff', bad: '#ff5a5a', dust: '#d8d2c4', ghostKg: 3, snap: .05, undo: 10, nudge: .3 };
 // ghostKg: things this heavy appear as a ghost with Move / Rotate / Nail down / Delete / Place buttons. snap: grid (m) the ghost moves on. bad: ghost colour where it does not fit.
+// Genetics and resistances (genes.js). genes: key -> [name, what it does]. dominance: share of the stronger copy. geneSwing: how far a gene moves a harm from average (+-).
+// resistMax: share of a harm the best resistance removes. learn: resistance gained per surviving dose (x sqrt of dose). cap: most resistance. fade: lost per second unused.
+// clear: a dose counts as over below this. minLearn: smaller doses teach nothing. lethal: poison level that kills an average man with no resistance. lethalGrow: how much full resistance raises it.
+// micro: his own small dose. microEvery: seconds between his doses. microUntil: he stops dosing himself at this resistance. microHealth: liver health he needs first.
+export const GENES = { version: 1, dominance: .65, geneSwing: .5, resistMax: .85, learn: .09, cap: .92, fade: .00004, clear: .04, minLearn: .05, lethal: 1.8, lethalGrow: 1.4,
+  micro: .12, microEvery: 70, microUntil: .6, microHealth: .8, taste: .35, poisonDose: .35, poisonHold: .9,
+  genes: { detox: ['Detox (liver)', 'poison and gas'], heat: ['Heat shield (skin)', 'burns'], cold: ['Cold blood', 'freezing'], nerve: ['Pain tolerance', 'pain'], calm: ['Deep sleep', 'sleep gas'], metab: ['Metabolism', 'how fast he gets hungry'] },
+  harmGene: { poison: 'detox', cough: 'detox', itch: 'detox', dizzy: 'detox', sleep: 'calm', laugh: 'calm', heat: 'heat', cold: 'cold' },
+  states: ['poison', 'sleep', 'laugh', 'cough', 'itch', 'dizzy', 'blind'], shown: ['poison', 'sleep', 'cough', 'heat', 'cold', 'laugh'],
+  names: { poison: 'Poison', sleep: 'Sleep gas', laugh: 'Laughing gas', cough: 'Choking gas', itch: 'Itch', dizzy: 'Dizziness', blind: 'Blinding', heat: 'Heat', cold: 'Cold' } };
 export const FURN = { wear: 1.0, body: 2.6, built: 2.5, keepKg: 20 };
 
 // Cooking on the stove (cook.js). time: seconds to cook. add: seconds per thing he puts in the pan. you: seconds you hold a thing over the stove to put it in.

@@ -1,7 +1,7 @@
 // Hunger and thirst, and what each thing to eat or drink does. He eats in bites and drinks in gulps, by himself,
 // or out of your hand when you hold it to his mouth. 1 = full, 0 = starving.
 import { V, v3, cl, mix, ss, rnd } from './math.js';
-import { NEEDS as K, MENU, CHORE, FRIDGE } from './tuning.js';
+import { NEEDS as K, MENU, CHORE, FRIDGE, GENES as GK } from './tuning.js';
 
 export class Needs {
   constructor(g) { this.g = g; this.t = 0; this.ui = 0; this.said = {}; }
@@ -11,7 +11,7 @@ export class Needs {
   // going: he has started, so he keeps on until full. Otherwise he only starts below 'peckish'
   want(o, going) {
     const m = this.menu(o); if (!m || !o.cooked && o.toCook > this.g.time) return 0; const d = this.d;
-    if (o.spoiled && d.hunger > K.starving || o.forCook > this.g.time) return 0; const line = going ? K.full : K.peckish;
+    if (o.spoiled && d.hunger > K.starving || o.forCook > this.g.time || o.spat) return 0; const line = going ? K.full : K.peckish;
     return Math.max(m.food >= K.counts && d.hunger < line ? 1 - d.hunger : 0, m.water >= K.counts && d.thirst < line ? 1 - d.thirst : 0);
   }
   // tired muscles come back slower on an empty stomach or a dry mouth
@@ -20,6 +20,9 @@ export class Needs {
   // one bite or gulp. true = that was the last of it
   bite(o) {
     const g = this.g, v = g.C.vit, d = this.d, m = this.menu(o); if (!m) return true;
+    // poisoned food: a strong dose may taste wrong to a man who has felt poison before; then he spits it out
+    if (o.poison && !o.tasted) { o.tasted = 1; const known = Math.min(1, (d.exposed?.poison || 0) / 2); if (Math.random() < GK.taste * known * Math.min(1, o.poison * 2)) { g.say(`The ${o.name.toLowerCase()} tastes wrong. He spat it out`); o.spat = 1; o.skip = g.time + 999; return true; } }
+    if (o.poison) g.C.states.add('poison', o.poison / m.n, `poisoned ${o.name.toLowerCase()}`);
     o.left ??= m.n; o.left--; const p = this.mouth();
     const cold = g.chores?.fridge?.cold(o) || 0; d.hunger = cl(d.hunger + (m.food || 0) / m.n * (o.cooked ? CHORE.cooked : 1), 0, 1); d.thirst = cl(d.thirst + (m.water || 0) / m.n * (m.drink ? 1 + cold * FRIDGE.coldDrink : 1), 0, 1);
     v.stamina = Math.min(1, v.stamina + .5 / m.n); v.blood = Math.min(v.max, v.blood + v.max * .05 * ((m.food || 0) + (m.water || 0)) / m.n);
@@ -36,10 +39,10 @@ export class Needs {
     return true;
   }
   // what is left when he is done: food is gone, a glass or bottle stays behind empty
-  finish(o) { if (this.menu(o)?.keep) o.empty = 1; else this.g.objects.remove(o); }
+  finish(o) { if (o.spat) return; if (this.menu(o)?.keep) o.empty = 1; else this.g.objects.remove(o); }
   tick(dt) {
     const g = this.g, C = g.C; if (!C) return; const v = C.vit, d = this.d;
-    if (!v.dead) { d.hunger = cl(d.hunger - dt / K.hungry, 0, 1); d.thirst = cl(d.thirst - dt / K.thirsty, 0, 1); }
+    if (!v.dead) { d.hunger = cl(d.hunger - dt / K.hungry * (this.rate || 1), 0, 1); d.thirst = cl(d.thirst - dt / K.thirsty * (this.rate || 1), 0, 1); }
     for (const [k, word] of [['hunger', 'hungry'], ['thirst', 'thirsty']]) { if (d[k] < K.low && !this.said[k] && !v.dead) g.say(`He is ${word}`); this.said[k] = d[k] < K.low; }
     // you hold it to his mouth
     const o = g.grab.obj, here = o && !g.grab.isHim && this.menu(o) && !v.dead && v.awake > .5 && C.rag.seg.head?.on && v3(o.body.worldCom()).distanceTo(this.mouth()) < K.feed;

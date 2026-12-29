@@ -24,7 +24,7 @@ export class Spawner {
     const g = this.g, a = g.view.cur, y = g.view.yaw, b = this.box(n), H = ROOM.half - Math.max(b.hx, b.hz) - .3, big = THINGS[n].kg >= K.furnitureKg;
     const fwd = V(Math.sin(y), 0, Math.cos(y)), side = V(Math.cos(y), 0, -Math.sin(y)), start = big ? K.bigAhead : K.ahead;
     for (let ring = 0; ring < K.rings; ring++) for (let i = 0; i < K.tries; i++) {
-      const ang = (i / K.tries) * Math.PI * 2 * (ring ? 1 : .35) - (ring ? 0 : .55), r = start + ring * K.step;
+      const ang = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * (Math.PI * 2 / K.tries) * (ring ? 1 : .35), r = start + ring * K.step; // centre first, then alternating left/right, so the ghost lands in the middle of the screen
       const off = fwd.clone().multiplyScalar(Math.cos(ang) * r).addScaledVector(side, Math.sin(ang) * r * (ring ? 1 : 1.6)), x = cl(a.x + off.x, -H, H), z = cl(a.z + off.z, -H, H), fy = this.floorAt(x, z, a.y);
       if (this.free(b, x, fy, z, yaw)) return V(x, fy, z);
     }
@@ -56,10 +56,10 @@ export class Spawner {
     for (const e of [nl, dl, ok, cp, un]) e.addEventListener('pointerdown', ev => ev.stopPropagation());
     document.body.append(B); return B;
   }
-  open(s) { this.edit = s; const B = this.bar(); B.hidden = false; B.querySelector('[data-k=nail]').classList.toggle('on', !!s.nail); B.querySelector('.gl').textContent = `${s.n} · ${THINGS[s.n].kg} kg · ${(s.b.hx * 2).toFixed(1)}×${(s.b.hz * 2).toFixed(1)} m`; B.querySelector('[data-k=undo]').hidden = !(this.placed || []).length; this.paint(); }
+  open(s) { this.edit = s; const B = this.bar(); B.hidden = false; document.body.classList.add('placing'); B.querySelector('[data-k=nail]').classList.toggle('on', !!s.nail); B.querySelector('.gl').textContent = `${s.n} · ${THINGS[s.n].kg} kg · ${(s.b.hx * 2).toFixed(1)}×${(s.b.hz * 2).toFixed(1)} m`; B.querySelector('[data-k=undo]').hidden = !(this.placed || []).length; this.paint(); }
   // take back the last thing you placed
   undo() { const o = (this.placed ||= []).pop(); if (!o) return; if (!o.gone) { const p = v3o(o); for (let i = 0; i < 6; i++) this.g.fx.puff(p, V(rnd(-.4, .4), rnd(.1, .5), rnd(-.4, .4)), .05, 4, .5, K.dust); this.g.objects.remove(o); this.g.say(`Took back the ${o.name.toLowerCase()}`); } if (this.B) this.B.querySelector('[data-k=undo]').hidden = !this.placed.length; }
-  close() { this.edit = null; if (this.B) this.B.hidden = true; }
+  close() { this.edit = null; if (this.B) this.B.hidden = true; document.body.classList.remove('placing'); }
   paint() { const s = this.edit; if (!s) return; s.mat.color.set(s.ok ? K.ghost : K.bad); s.ring.material.color.set(s.ok ? K.ghost : K.bad); s.edge.color.set(s.ok ? '#ffffff' : '#ffd0d0'); this.B.querySelector('[data-k=place]').disabled = !s.ok; }
   // finger on screen -> spot on the floor
   moveTo(cx, cy) {

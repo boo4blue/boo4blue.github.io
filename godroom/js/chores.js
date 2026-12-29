@@ -2,7 +2,7 @@
 // Kitchen jobs: cook raw food when hungry, put food and drink he does not want into the fridge, take out what he needs.
 import * as THREE from 'three';
 import { V, v3, q4, rnd, cl } from './math.js';
-import { CHORE as K, FRIDGE as FR, COOK as COOKK } from './tuning.js';
+import { CHORE as K, FRIDGE as FR, COOK as COOKK, GENES as GENESK } from './tuning.js';
 import { Fridge } from './fridge.js';
 import { Cook } from './cook.js';
 
@@ -21,11 +21,14 @@ export class Chores {
   // a new job, or null
   pick(p) {
     const g = this.g, N = g.needs, d = N.d, F = this.fridge, c = g.mind.carry, hungry = d.hunger < K.hungry, thirsty = d.thirst < FR.thirsty, f = F.near(p);
-    if (!f) return null;
     // he is holding food or drink he does not want: put it away
-    if (c.o && F.storable(c.o) && !N.want(c.o) && F.forStore(p, F.frozen(c.o.name))) { const o = c.o, top = F.frozen(o.name), f = F.forStore(p, top), y = top ? 1.42 : .62 + rnd(0, .3); return { o: f, keep: 1, time: FR.open + .5, top, at: F.front(f), during: () => { if (this.t > .35) F.open(f, top); }, reach: () => this.t > .45 ? F.front(f, .1).setY(y) : null, done: () => { g.claims.claim(f); const x = c.let(); c.reset(); if (x && !F.store(f, x)) { x.skip = g.time + 60; x.body.setLinvel(V(0, -.2, 0), true); } F.close(f); } }; }
+    if (f && c.o && F.storable(c.o) && !N.want(c.o) && F.forStore(p, F.frozen(c.o.name))) { const o = c.o, top = F.frozen(o.name), f = F.forStore(p, top), y = top ? 1.42 : .62 + rnd(0, .3); return { o: f, keep: 1, time: FR.open + .5, top, at: F.front(f), during: () => { if (this.t > .35) F.open(f, top); }, reach: () => this.t > .45 ? F.front(f, .1).setY(y) : null, done: () => { g.claims.claim(f); const x = c.let(); c.reset(); if (x && !F.store(f, x)) { x.skip = g.time + 60; x.body.setLinvel(V(0, -.2, 0), true); } F.close(f); } }; }
     // something to eat or drink lying about that he does not want now: go and pick it up
-    if (!c.o && !c.goal && !hungry && !thirsty && g.time > (this.tidyT || 0)) { const o = g.objects.list.find(x => F.storable(x) && !N.want(x) && this.free(x, p) && F.forStore(p, F.frozen(x.name))); this.tidyT = g.time + FR.tidy; if (o) { c.goal = o; c.t = 0; c.act = ''; return null; } }
+    if (f && !c.o && !c.goal && !hungry && !thirsty && g.time > (this.tidyT || 0)) { const o = g.objects.list.find(x => F.storable(x) && !N.want(x) && this.free(x, p) && F.forStore(p, F.frozen(x.name))); this.tidyT = g.time + FR.tidy; if (o) { c.goal = o; c.t = 0; c.act = ''; return null; } }
+    // he knows what poison does: small sips from the poison bottle, now and then, to build resistance
+    const dd = g.C.def, GK = GENESK, bottle = !c.o && (dd.exposed?.poison || 0) > 0 && (dd.resist?.poison || 0) < GK.microUntil && g.C.vit.liver >= GK.microHealth && !(g.C.states.s.poison > .02) && g.time > (this.microT || 0) && this.near(['Poison bottle'], p);
+    if (bottle && this.free(bottle, p, 1)) { this.microT = g.time + GK.microEvery; return { o: bottle, time: 1.6, at: v3(bottle.body.translation()).add(V(0, 0, .45)), reach: () => this.t < .9 ? v3(bottle.body.translation()).add(V(0, .12, 0)) : g.needs.mouth(), done: () => { g.C.states.add('poison', GK.micro, 'his own small dose'); g.say(`He took a tiny sip of poison to build resistance (now ${Math.round((dd.resist.poison || 0) * 100)}%)`); g.sound.tone(g.needs.mouth(), .1, 260, 200, .12); } }; }
+    if (!f) return null; // the jobs below all need a fridge (the poison sips above do not)
     // hungry or thirsty and nothing he wants out here: open the fridge
     const out = g.objects.list.some(o => N.want(o) && this.free(o, p));
     // hungry with a stove close: cook the best dish he can make from the fridge

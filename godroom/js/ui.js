@@ -7,6 +7,7 @@ import { hope } from './rescue.js';
 import * as THREE from 'three';
 import { V, cl } from './math.js';
 import { TIME, SPAWN as SPAWNK } from './tuning.js';
+import { GenesUI } from './genesui.js';
 import { THINGS, THING_CATS } from './objects.js';
 import { WEAPONS, CATS, WILD } from './weapons.js';
 import { RULES } from './deaths.js';
@@ -21,7 +22,7 @@ const kilos = k => k < 1 ? `${Math.round(k * 1000)} g` : `${k} kg`, gunny = w =>
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
 
 export class UI {
-  constructor(game, app) { this.g = game; this.app = app; this.open = null; this.feed = []; this.touch(); this.bar(); this.world = new WorldUI(this, app); this.help = new RescueUI(this, app); this.train = new TrainUI(this, app); this.play = new PlayUI(this, app); game.onSay = t => this.say(t); game.onDead = d => this.dead(d); game.onSmack = () => { const s = $('#smack'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }; }
+  constructor(game, app) { this.g = game; this.app = app; this.open = null; this.feed = []; this.touch(); this.bar(); this.world = new WorldUI(this, app); this.help = new RescueUI(this, app); this.genesUI = new GenesUI(this); this.train = new TrainUI(this, app); this.play = new PlayUI(this, app); game.onSay = t => this.say(t); game.onDead = d => this.dead(d); game.onSmack = () => { const s = $('#smack'); s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); }; }
   // the feed sits just under whatever panel is showing above it on its side (his card, status chips, muscle bars), so lines never cover the bars
   placeFeed() { const f = $('#feed'), M = $('#pmus'), cd = $('#card'); if (!f) return; if (M && cd && !cd.hidden && cd.offsetParent && M.offsetParent) { M.style.top = ''; const a = cd.getBoundingClientRect(), z = parseFloat(getComputedStyle($('#play')).zoom) || 1, m = M.getBoundingClientRect(); if (m.left < a.right && m.top < a.bottom) M.style.top = (a.bottom + 6) / z + 'px'; } f.style.top = ''; const r = f.getBoundingClientRect(), base = parseFloat(getComputedStyle(f).top) || 104; let y = base; for (const q of ['#card', '#states', '#pmus']) { const e = $(q); if (!e || e.hidden || !e.offsetParent) continue; const b = e.getBoundingClientRect(); if (b.height < 4 || b.right < r.left || b.left > r.left + Math.max(r.width, 120)) continue; y = Math.max(y, b.bottom + 6); } f.style.top = y + 'px'; }
   say(t) { this.placeFeed(); const f = $('#feed'), last = f.lastChild; if (last && last.dataset.t === t) return; const e = el('div', 'line', t); e.dataset.t = t; f.append(e); while (f.children.length > 4) f.firstChild.remove(); setTimeout(() => e.classList.add('gone'), 3600); setTimeout(() => e.remove(), 4300); }
