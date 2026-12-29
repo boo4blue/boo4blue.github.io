@@ -7,6 +7,8 @@
 import * as THREE from 'three';
 import { V, v3, q4, rnd, cl } from './math.js';
 import { NAILJ as K } from './tuning.js';
+import { THINGS } from './objects.js';
+const THINGS_CAT = x => THINGS[x.name]?.cat;
 
 const WORLD = (0xffff << 16) | 1;
 export class Joints {
@@ -80,6 +82,22 @@ export class Joints {
     for (const m of o.heads || []) if (o.pryN < (o.heads.indexOf(m) + 1)) m.visible = false;
     if (o.pryN > 0) { g.say(`Pried a nail out of the ${o.name.toLowerCase()} (${o.pryN} left)`); return true; }
     o.body.setBodyType(g.R.RigidBodyType.Dynamic, true); o.nailed = 0; o.pryN = null; for (const m of o.heads || []) m.removeFromParent(); o.heads = null; o.body.wakeUp(); g.say(`The ${o.name.toLowerCase()} is free to move again`); return true;
+  }
+  // a building part was just placed: nail it to every building part it touches, more nails along a longer shared edge
+  weld(o) {
+    const g = this.g, box = x => { x.group.updateMatrixWorld(true); return new THREE.Box3().setFromObject(x.group); }, A = box(o).expandByScalar(K.weldGap); let n = 0, names = [];
+    for (const x of g.objects.list) {
+      if (x === o || THINGS_CAT(x) !== 'Building') continue; const Bx = box(x); if (!A.intersectsBox(Bx)) continue;
+      if (o.body.isFixed() && x.body.isFixed()) { n++; names.push(x.name); continue; } // both already nailed to the floor: nothing to hold
+      const I = A.clone().intersect(Bx), c = I.getCenter(V()), sz = I.getSize(V()), ax = sz.x >= sz.y && sz.x >= sz.z ? 'x' : sz.y >= sz.z ? 'y' : 'z', L = sz[ax], k = cl(Math.round(L / K.weldEvery), 2, 8);
+      if (this.list.some(J => J.A === o && J.B === x || J.A === x && J.B === o)) continue;
+      const J = this.make(o, x, c), d = box(x).getCenter(V()).sub(box(o).getCenter(V())); d.lengthSq() > 1e-6 ? d.normalize() : d.set(0, -1, 0);
+      const dl = d.clone().applyQuaternion(q4(o.body.rotation()).invert());
+      for (let i = 0; i < k; i++) { const p = c.clone(); p[ax] += (i / (k - 1) - .5) * L * .85; const nn = { at: this.local(o, p), dir: dl.clone(), depth: 1, m: K.mat.wood, mesh: this.look() }; g.env.scene.add(nn.mesh); J.nails.push(nn); this.place(J, nn); }
+      this.sum(J); J.flash = g.time; n++; names.push(x.name); this.shown = J; this.showT = g.time + K.showFor;
+    }
+    if (n) { g.sound.wood(v3(o.body.translation()), .8); g.sound.metal(v3(o.body.translation()), .4); g.say(`The ${o.name.toLowerCase()} is nailed to ${n === 1 ? 'the ' + names[0].toLowerCase() : n + ' parts'}`); }
+    return n;
   }
   clear() { for (const J of [...this.list]) this.drop(J); }
   tick(dt) {
