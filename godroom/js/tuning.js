@@ -353,6 +353,10 @@ export const FRIDGE = { start: ['Apple', 'Cheese', 'Milk carton', 'Soda can', 'B
 export const CLAIM = { sees: 22, kinds: { Fridge: 'fridge', Stove: 'stove', Microwave: 'microwave', Bed: 'bed', Chair: 'seat', Armchair: 'seat', Sofa: 'seat', Stool: 'seat', Bench: 'seat', 'Office chair': 'seat', 'Rocking chair': 'seat' } };
 // X-ray views (inner.js, rescueui.js). ghost: skin see-through in the organs view. pulse: how fast damage flashes. glow: how bright. sick: organ health below this counts as damaged.
 export const XRAY = { ghost: .12, pulse: 5, glow: 1.4, sick: .7, views: [['skin', 'Skin'], ['muscle', 'Muscles'], ['bone', 'Bones'], ['organ', 'Organs'], ['damage', 'Damage']] };
+// Spawning (spawn.js). ahead/bigAhead: metres in front of the view for small things and furniture. step: extra metres per ring of tries. gap: space kept around it (m).
+// himGap: space kept around him. lift: height above the floor it appears at. drop: how far it falls in. preview: seconds the see-through preview shows. furnitureKg: this heavy faces you.
+export const SPAWN = { ahead: 1.1, bigAhead: 1.7, rings: 6, tries: 12, step: .55, gap: .03, himGap: .35, lift: .02, drop: .12, preview: .35, furnitureKg: 15, ghost: '#7fd4ff', bad: '#ff5a5a', dust: '#d8d2c4', ghostKg: 3, snap: .05, undo: 10, nudge: .3 };
+// ghostKg: things this heavy appear as a ghost with Move / Rotate / Nail down / Delete / Place buttons. snap: grid (m) the ghost moves on. bad: ghost colour where it does not fit.
 export const FURN = { wear: 1.0, body: 2.6, built: 2.5, keepKg: 20 };
 
 // Cooking on the stove (cook.js). time: seconds to cook. add: seconds per thing he puts in the pan. you: seconds you hold a thing over the stove to put it in.

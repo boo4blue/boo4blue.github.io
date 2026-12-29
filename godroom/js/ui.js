@@ -6,7 +6,7 @@ import { PlayUI } from './playui.js';
 import { hope } from './rescue.js';
 import * as THREE from 'three';
 import { V, cl } from './math.js';
-import { TIME } from './tuning.js';
+import { TIME, SPAWN as SPAWNK } from './tuning.js';
 import { THINGS, THING_CATS } from './objects.js';
 import { WEAPONS, CATS, WILD } from './weapons.js';
 import { RULES } from './deaths.js';
@@ -58,7 +58,7 @@ export class UI {
     const fill = () => { const q = F.value.trim().toLowerCase(), list = names.filter(n => q ? n.toLowerCase().includes(q) || of(n).toLowerCase().includes(q) : of(n) === cur); G.replaceChildren(); this.thumbs.drop(); for (const n of list) { const b = el('button', 'card'), c = el('canvas'); c.width = c.height = 120; b.append(c, el('span', '', n)); if (note) b.append(el('small', '', note(n))); b.dataset[attr] = n; b.onclick = () => pick(n); if (attr === 'w') b.setAttribute('aria-pressed', n === this.g.weapons.name); G.append(b); this.thumbs.want(c, attr + n, model(n), tilt(n)); } if (!list.length) G.append(el('p', 'soft', 'Nothing with that name')); for (const t of T.children) t.setAttribute('aria-selected', !q && t.textContent === cur); };
     for (const c of cats) { const t = el('button', '', c); t.setAttribute('role', 'tab'); t.onclick = () => { cur = c; F.value = ''; this.g.sound.ui(); fill(); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }; T.append(t); } F.oninput = fill; (this.shelves ??= {})[attr] = { fill, go: c => { cur = c; F.value = ''; fill(); } };
   }
-  put(n) { const g = this.g, a = g.view.cur, y = g.view.yaw, s = (Math.random() - .5) * 1.6, H = ROOM.half - 1.4, side = Math.random() < .5 ? -1 : 1, x = cl(a.x + Math.sin(y) * .9 + Math.cos(y) * (1.2 + s) * side, -H, H), z = cl(a.z + Math.cos(y) * .9 - Math.sin(y) * (1.2 + s) * side, -H, H), h = g.world.castRay(new g.R.Ray({ x, y: a.y + 1.5, z }, { x: 0, y: -1, z: 0 }), 30, true, undefined, (0xffff << 16) | 3), D = THINGS[n].does?.flatMap(d => d.on) || []; g.objects.spawn(n, V(x, h ? a.y + 1.5 - h.timeOfImpact + .015 : .05, z), y + (Math.random() - .5) * .8); g.sound.whoosh(null, .6); if (D.includes('tap') && !(this.told ??= {})[n]) { this.told[n] = 1; this.say('With an empty hand, tap it to use it'); } }
+  put(n) { if (THINGS[n].kg >= SPAWNK.ghostKg) this.drawer(null); this.g.spawner.place(n); }
   // the list is made fresh each time he comes to the pit
   place() { this.world.place(); const p = this.g.pit; document.body.classList.toggle('pit', !!p); this.drawer(null); document.body.classList.toggle('wild', !!p?.wild); document.querySelector('#dock [data-d=traps]').textContent = p?.wild ? 'Spots' : 'Traps'; if (!p) return; $('#trate').value = p.rate; $('#trateN').textContent = Math.round(p.rate * 100) + '%'; const L = $('#traplist'); L.replaceChildren(); for (const T of p.T) { const r = el('div', 'trap'), t = el('div'); t.append(el('b', '', T.name), el('span', '', T.what)); const a = el('button', 'fill go', 'Put him in'), b = el('button', 'flat', 'Look'); a.onclick = () => { $('#death').hidden = true; clearTimeout(this.repT); this.drawer(null); p.put(T); $('#tip').hidden = true; }; b.onclick = () => { this.drawer(null); p.see(T); }; r.append(t, b, a); L.append(r); } }
   modeUI() { const m = this.g.view.mode; $('#view').textContent = { orbit: 'Third person', top: 'Top down', walk: 'First person', free: 'Free camera' }[m]; $('#stick').hidden = m !== 'walk' && m !== 'free' || !this.g.env.phone; }
