@@ -76,7 +76,7 @@ export class Spawner {
   nailDown(o, s) {
     o.body.setBodyType(this.g.R.RigidBodyType.Fixed, true); o.nailed = 1; o.owner = o.owner || 'you';
     const q = axisQ(V(0, 1, 0), 0), m = new THREE.MeshStandardMaterial({ color: '#9aa3ad', metalness: .8, roughness: .3 });
-    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .006, 8), m); h.position.set(x * (s.b.hx - .04) + s.b.mid.x, s.b.bottom + .004, z * (s.b.hz - .04) + s.b.mid.z); h.quaternion.copy(q); o.group.add(h); }
+    for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .006, 8), m); h.position.set(x * (s.b.hx - .04) + s.b.mid.x, s.b.bottom + .004, z * (s.b.hz - .04) + s.b.mid.z); h.quaternion.copy(q); o.group.add(h); (o.heads ||= []).push(h); }
     this.g.sound.metal?.(v3o(o), .8); this.g.say(`The ${o.name.toLowerCase()} is nailed down`);
   }
   // keep the buttons next to the ghost on screen

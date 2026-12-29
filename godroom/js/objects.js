@@ -70,7 +70,7 @@ export class Objects {
   sync(o) { o.group.position.copy(o.body.translation()); o.group.quaternion.copy(o.body.rotation()); }
   velAt(o, p) { const v = o.body.linvel(), w = o.body.angvel(), c = o.body.worldCom(); return V(w.x, w.y, w.z).cross(V(p.x - c.x, p.y - c.y, p.z - c.z)).add(v3(v)); }
   // one piece takes a hit. J in newton-seconds
-  hit(o, p, J, at, vn = 9, body = false) { if (this.g.time - o.born < .15 && o.small || !p || p.dead) return; if (o.whole && o.def.does) this.g.react?.hit(o, p, J, at); const M = MATERIAL[p.m], k = cl((this.volume(p) / .0012) ** .35, .5, 2.2), lim = M.breaks * k * live.tough * Math.max(1, (o.body.mass() / 14) ** .75) * (body && SEATS[o.name] ? FURN.built : 1); if (J < lim * .35) return;
+  hit(o, p, J, at, vn = 9, body = false) { if (J > 1 && this.g.joins?.list.length) this.g.joins.bump(o, J); if (this.g.time - o.born < .15 && o.small || !p || p.dead) return; if (o.whole && o.def.does) this.g.react?.hit(o, p, J, at); const M = MATERIAL[p.m], k = cl((this.volume(p) / .0012) ** .35, .5, 2.2), lim = M.breaks * k * live.tough * Math.max(1, (o.body.mass() / 14) ** .75) * (body && SEATS[o.name] ? FURN.built : 1); if (J < lim * .35) return;
     // resting weight (him on a sofa, a box on a table) does not wear things down; only real impacts do. A crushing force over the limit still breaks it
     if (vn < (body ? FURN.body : FURN.wear) && J < lim) return; p.hp -= J / lim; if (p.hp <= 0) (this.todo ??= []).push([o, p, at.clone()]); else if (p.m === 'wood') { this.g.fx.splinters(at, 3, p.c); this.g.sound.wood(at, .4); } }
   flush() { const t = this.todo; this.todo = null; if (t) for (const [o, p, at] of t) if (!p.dead && this.list.includes(o)) this.break(o, p, at); }

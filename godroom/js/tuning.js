@@ -355,6 +355,12 @@ export const CLAIM = { sees: 22, kinds: { Fridge: 'fridge', Stove: 'stove', Micr
 export const XRAY = { ghost: .12, pulse: 5, glow: 1.4, sick: .7, views: [['skin', 'Skin'], ['muscle', 'Muscles'], ['bone', 'Bones'], ['organ', 'Organs'], ['damage', 'Damage']] };
 // Spawning (spawn.js). ahead/bigAhead: metres in front of the view for small things and furniture. step: extra metres per ring of tries. gap: space kept around it (m).
 // himGap: space kept around him. lift: height above the floor it appears at. drop: how far it falls in. preview: seconds the see-through preview shows. furnitureKg: this heavy faces you.
+// nailing things together (joints.js). perNail: newtons one nail holds driven fully into wood. mat: how well each material holds a nail.
+// sits: load share when the nails point down into what carries it; ceiling: hanging from above pulls the nails out more.
+// lever: how much sticking out past the nails multiplies the load; slip: how far apart (m) the joint may be forced before it counts as full load.
+export const NAILJ = { perNail: 420, tap: .45, gun0: .6, gun1: .4, near: .035, reach: .16, under: .2, stick: .045, max: 40, perJoint: 12, floorNails: 4,
+  mat: { wood: 1, cloth: .5, foam: .45, rubber: .5, plastic: .55, metal: .3, stone: .35, flesh: .4, room: .85, glass: 0, ice: 0, glow: .4, other: .6 },
+  sits: .06, ceiling: 1.4, lever: .9, leverMax: 6, minSpread: .05, slip: .035, hitLoad: 1.2, bumpFade: 6, give: .14, rip: 2.6, warn: .55, showFor: 3.5 };
 export const SPAWN = { ahead: 1.1, bigAhead: 1.7, rings: 6, tries: 12, step: .55, gap: .03, himGap: .35, lift: .02, drop: .12, preview: .35, furnitureKg: 15, ghost: '#7fd4ff', bad: '#ff5a5a', dust: '#d8d2c4', ghostKg: 3, snap: .05, undo: 10, nudge: .3 };
 // ghostKg: things this heavy appear as a ghost with Move / Rotate / Nail down / Delete / Place buttons. snap: grid (m) the ghost moves on. bad: ghost colour where it does not fit.
 // Genetics and resistances (genes.js). genes: key -> [name, what it does]. dominance: share of the stronger copy. geneSwing: how far a gene moves a harm from average (+-).
