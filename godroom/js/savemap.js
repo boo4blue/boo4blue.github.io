@@ -1,0 +1,21 @@
+// The emergency room: a table with arm boards, a big lamp, tiles, a cabinet and a drip stand.
+import * as THREE from 'three';
+import { join, mesh } from './place.js';
+import { RESCUE as T } from './tuning.js';
+const box = (x, y, z, sx, sy, sz, a = 0, b = 0, c = 0) => [new THREE.BoxGeometry(sx, sy, sz), x, y, z, a, b, c], rod = (x, y, z, r, h, a = 0, b = 0, c = 0) => [new THREE.CylinderGeometry(r, r, h, 18), x, y, z, a, b, c];
+export function saveRoom(env, P, ROOM, surf) {
+  Object.assign(ROOM, { half: 4.6, high: 3.6, top: 12, low: 0 }); const H = ROOM.half, W = ROOM.high, y = T.top, std = o => new THREE.MeshStandardMaterial(o);
+  const M = { steel: std({ color: '#cfd6de', roughness: .25, metalness: .9 }), pad: std({ color: '#2f7f86', roughness: .7 }), sheet: std({ color: '#dff0ee', roughness: .9 }), white: std({ color: '#eef2f3', roughness: .45 }), dark: std({ color: '#28323c', roughness: .5 }), glow: std({ color: '#fff', emissive: '#fff6e2', emissiveIntensity: 1.7 }), screen: std({ color: '#0b1a14', emissive: '#36e08a', emissiveIntensity: .55, roughness: .2 }), red: std({ color: '#b3231c', roughness: .3 }), door: std({ color: '#8fb6bd', roughness: .6 }) };
+  const floor = surf('#a9c0c2', .30, .3, .0006, `{vec2 g=abs(fract(wP.xz/.6)-.5)*.6;float w=max(.004,fwidth(wP.x));float t=1.-smoothstep(.004,.004+w,.3-max(g.x,g.y));diffuseColor.rgb*=1.-.28*t;}`), wall = surf('#cfe0e0', .35, .3, .0006, `{vec3 q=wP/.3;float u=abs(wN.x)>.5?q.z:q.x;vec2 g=abs(fract(vec2(u,q.y))-.5)*.3;float w=max(.003,fwidth(wP.y));float t=1.-smoothstep(.003,.003+w,.15-max(g.x,g.y));diffuseColor.rgb*=1.-.22*t;float band=step(1.2,wP.y)*step(wP.y,1.32);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.14,.42,.45),band*.85);}`);
+  P.box(0, -.5, 0, H * 2 + 2, 1, H * 2 + 2, floor, { flat: 1, surface: 'floor' }); for (const [x, z, sx, sz] of [[0, -H - .5, H * 2 + 2, 1], [0, H + .5, H * 2 + 2, 1], [-H - .5, 0, 1, H * 2], [H + .5, 0, 1, H * 2]]) { P.box(x, W / 2, z, sx, W, sz, wall, { flat: 1 }); P.box(x, 12, z, sx, 18, sz, null); }
+  // the table. his head goes to -z, a little lower because it is big
+  P.box(0, y - .05, .02, .62, .10, 1.26, M.pad); P.box(0, y - T.headDown - .05, -.93, .58, .10, .62, M.pad); P.look(new THREE.BoxGeometry(.60, .012, 1.24), M.sheet, 0, y + .001, .02, { flat: 1 });
+  P.look(join([box(0, y - .13, -.2, .5, .06, 1.9), rod(0, y * .42, 0, .09, y * .75), box(0, .05, 0, .62, .10, 1.1), box(-.33, y - .06, .1, .02, .05, 1.0), box(.33, y - .06, .1, .02, .05, 1.0)]), M.steel);
+  for (const s of [-1, 1]) { const a = s * .60; P.box(s * .47, y - .05, -.21, .15, .08, .66, M.pad, { rot: [0, a, 0] }); }
+  // lamp over the table, on an arm, off to the side so it never blocks your view
+  P.look(join([rod(-1.55, 3.0, -1.5, .03, 1.3), rod(-1.30, 2.42, -1.3, .025, .8, 0, .78, 1.2), rod(-1.0, 2.25, -1.05, .34, .10, .5, 0, -.45)]), M.white, 0, 0, 0, { flat: 1 }); P.look(join([-.18, 0, .18].flatMap(a => [rod(-.97 + a, 2.19 - a * .4, -1.02 + a * .3, .075, .02, .5, 0, -.45)])), M.glow, 0, 0, 0, { flat: 1 });
+  // drip stand, monitor on wheels, tray, cabinet, door
+  P.look(join([rod(.98, .95, -.75, .014, 1.9), rod(.98, .03, -.75, .2, .04), rod(.98, 1.86, -.75, .008, .3, 0, 0, 1.571)]), M.steel); P.look(join([box(.88, 1.66, -.75, .12, .26, .05)]), M.red); P.look(join([rod(-1.15, .55, -.55, .02, 1.1), rod(-1.15, .03, -.55, .22, .04), box(-1.15, 1.28, -.55, .5, .38, .12, 0, .6, 0)]), M.dark); P.look(join([box(-1.115, 1.29, -.50, .44, .30, .02, 0, .6, 0)]), M.screen, 0, 0, 0, { flat: 1 });
+  P.look(join([box(1.05, .82, .35, .5, .03, .7), rod(1.05, .41, .35, .02, .8), box(1.05, .03, .35, .4, .04, .5), ...[-.2, -.08, .04, .16].map((z, i) => box(1.02, .845, .35 + z, .22, .012, .02, 0, i * .1, 0))]), M.steel); P.box(0, .45, -H + .3, 5, .9, .55, M.white); P.box(0, 2.35, -H + .2, 5, .8, .36, M.white); for (let i = 0; i < 5; i++) for (const yy of [.45, 2.35]) P.look(new THREE.BoxGeometry(.03, .14, .03), M.steel, -1.8 + i, yy, -H + (yy < 1 ? .6 : .4), { flat: 1 });
+  P.look(new THREE.BoxGeometry(1.3, 2.2, .06), M.door, 2.6, 1.1, H - .03, { flat: 1 }); for (const z of [-2, 1.2]) for (const x of [-1.6, 1.6]) P.look(new THREE.BoxGeometry(1.2, .05, .5), M.glow, x, W - .04, z, { flat: 1 });
+}

@@ -1,0 +1,7 @@
+# Static site, no build step. Game code changes on every deploy, so browsers re-check it.
+[build]
+  publish = "."
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

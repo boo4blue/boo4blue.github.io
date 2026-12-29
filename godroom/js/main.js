@@ -1,0 +1,37 @@
+// Starts the game: loads the physics, shows the main screen with your three characters, and opens the room.
+import { flip } from './screen.js';
+import './icons.js';
+import R from 'rapier';
+import { Game } from './game.js';
+import { UI } from './ui.js';
+import { store } from './saves.js';
+import { newCharacter, randomLook } from './presets.js';
+import { Creator } from './creator.js';
+import { Deaths } from './deaths.js';
+import { V } from './math.js';
+import { Panel } from './panel.js';
+import { Auto } from './auto.js';
+import { Perf } from './perf.js';
+import { applySettings } from './apply.js';
+import { live, loadSettings } from './settings.js';
+const $ = s => document.querySelector(s), bar = (w, t) => { $('#load i').style.setProperty('--w', w + '%'); if (t) $('#loadT').textContent = t; }, el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; };
+
+const app = {
+  save() { const g = this.g; if (g.C && this.slot !== undefined) { g.keep(); store.data.slots[this.slot] = g.C.def; store.save(); } },
+  how(d) { const w = d.why, src = w?.src || 'his injuries', by = { fall: 'a fall', floor: 'the floor', wall: 'a wall', fire: 'fire', ice: 'the cold', time: 'time' }[src] || (/^(the|ripping|lava|acid|water|spikes|stairs|coils|closing walls|fan blades|fire jets|ceiling spikes)/.test(src) ? src : /^[aeiou]/.test(src) ? `an ${src}` : `a ${src}`); return { brain: `His brain took too much damage from ${by}.`, neck: `He lost his head to ${by}.`, half: `He was cut in half by ${by}.`, skull: `His head was split open by ${by}.`, blood: `He bled out because of ${by}.`, heart: `His heart stopped after ${by}.`, shock: 'Electricity stopped his heart.', cold: 'He froze.', heat: 'He burned.', organs: `${by[0].toUpperCase() + by.slice(1)} destroyed his insides.`, air: 'He ran out of air.', age: `He died of old age at ${Math.floor(this.g.C.def.age)}.` }[d.how] || 'He died.'; },
+  menu() { this.ui?.help.leave(1); this.ui?.train.close(1); this.ui?.play.stop(); this.ui?.stopWatch(); this.save(); const g = this.g; g.menu = true; g.paused = false; $('#hud').hidden = true; $('#menu').hidden = false; $('#death').hidden = true; g.grab.end(); g.view.set('orbit'); g.view.dist = 4.6; this.show(this.slot ?? store.data.last ?? 0); },
+  show(i) { this.slot = i; const d = store.data.slots[i]; if (d) this.g.enter(d); else this.g.leave(); this.cards(); },
+  // which place he is in: the God Room or the Death Pit
+  place(n) { store.data.options.place = n; store.save(); this.g.go(n); this.ui.place(); for (const b of document.querySelectorAll('[data-place]')) b.setAttribute('aria-pressed', b.dataset.place === n); this.cards(); },
+  cards() { const L = $('#slots'); L.replaceChildren(); store.data.slots.forEach((d, i) => { const c = el('div', 'slot'); c.dataset.on = i === this.slot && d ? 1 : 0; const t = el('div'); t.append(el('b', '', d ? d.name : 'Empty spot'), document.createElement('br'), el('small', '', d ? `Age ${Math.floor(d.age)}, ${d.deaths || 0} ${d.deaths === 1 ? 'death' : 'deaths'}` : 'Make someone new')); const r = el('div', 'row'); const b = (n, k, f) => { const x = el('button', k, n); x.onclick = f; r.append(x); return x; };
+      if (d) { b('Play', 'fill go', () => { if (this.slot !== i) this.show(i); this.play(); }); if (this.slot !== i) b('Look', 'flat', () => this.show(i)); else b('Edit', 'flat', () => this.creator.open('menu')); let sure = 0; const x = b('Delete', 'flat', () => { if (!sure) { sure = 1; x.textContent = 'Sure?'; setTimeout(() => { sure = 0; x.textContent = 'Delete'; }, 2500); return; } store.data.slots[i] = null; store.save(); this.show(i); }); } else b('Make', 'fill', () => { const n = newCharacter(['Max', 'Rory', 'Bishop'][i]); if (i) randomLook(n); store.data.slots[i] = n; store.save(); this.show(i); this.creator.open('menu'); }); c.append(t, r); L.append(c); }); },
+  book() { const L = $('#blist'), a = this.deaths.list(); L.replaceChildren(); $('#bsum').textContent = a.length ? `${a.length} different ${a.length === 1 ? 'death' : 'deaths'}, ${this.deaths.z.total} in total` : 'None yet. Every different way counts as its own achievement.'; for (const e of a) { const r = el('div', 'ach' + (e.found ? ' mine' : '')); r.append(el('b', '', e.title), el('span', '', `${e.what}. ${e.n} ${e.n === 1 ? 'time' : 'times'}`)); L.append(r); } $('#book').hidden = false; },
+  play() { store.data.last = this.slot; store.save(); $('#menu').hidden = true; $('#hud').hidden = false; this.g.menu = false; this.g.view.sheet(0); this.g.sound.wake(); this.g.view.dist = 5.6; this.ui.sync(); this.ui.tick(); },
+};
+window.app = app;
+(async () => {
+  try {
+    bar(30, 'Loading gravity'); await R.init(); bar(60, 'Building him'); const phone = matchMedia('(pointer:coarse)').matches, g = app.g = new Game(R, $('#c'), phone); const fit = () => g.resize(innerWidth, innerHeight); fit(); addEventListener('resize', () => { fit(); app.ui?.turnUI(); }); store.load(); store.data.options ??= {}; loadSettings(); app.panel = new Panel(); app.ui = new UI(g, app); app.auto = new Auto(app); app.perf = new Perf(app); applySettings(app); app.deaths = new Deaths(g); app.creator = new Creator(app); for (const b of document.querySelectorAll('[data-place]')) b.onclick = () => { b.disabled = true; setTimeout(() => { app.place(b.dataset.place); b.disabled = false; }, 20); }; $('#bopen').onclick = () => app.book(); app.flip = () => { if (flip()) app.ui.say('Turn your phone upright'); app.ui.turnUI(); }; $('#turnit').onclick = $('#turn2').onclick = () => app.flip(); $('#bclose').onclick = () => { $('#book').hidden = true; }; const hot = window.claude?.hot; const old = hot?.data; void old; if (!store.data.slots.some(Boolean)) { store.data.slots[0] = newCharacter('Max'); store.save(); } let i = store.data.last || 0; if (!store.data.slots[i]) i = Math.max(0, store.data.slots.findIndex(Boolean)); await new Promise(r => setTimeout(r, 30)); app.slot = i; app.show(i); app.place(store.data.options.place === 'pit' ? 'pit' : 'room'); app.menu(); bar(100); g.frame(.016); $('#load').hidden = true; window.ready = 1;
+    if (window.noLoop) return; let last = performance.now(), last0 = last, n = 0, sv = 0; let slow = 0, q = 0, fr = 0; const loop = t => { requestAnimationFrame(loop); if (document.hidden) { last = t; return; } if (live.cap && t - last < 1000 / live.cap - 2) return; const dt = Math.max(.001, (t - last) / 1000); last = t; if (!$('#menu').hidden) g.view.yaw += dt * .12; if (live.shadowEvery > 1 && ++fr % live.shadowEvery === 0) g.env.renderer.shadowMap.needsUpdate = true; const t0 = performance.now(); g.frame(dt); app.perf.tick(dt, (performance.now() - t0) / 1000); app.auto.tick(Math.min(dt, .1)); app.ui.help.frame(dt); app.ui.train.frame(dt);  app.slow = slow; app.ui.tags(); slow = slow * .97 + dt * .03; if (live.quality === 'Auto' && !live.auto60 && slow > (live.cap ? 1.3 / live.cap : 0) && slow > .030 && t > last0 + 2500 && q < 4) { q++; slow = .016; last0 = t; g.lighter(q); } if ((n += dt) > .25) { n = 0; app.ui.tick(); } if ((sv += dt) > 8) { sv = 0; app.save(); } }; requestAnimationFrame(loop); addEventListener('visibilitychange', () => { if (document.hidden) app.save(); }); addEventListener('pagehide', () => app.save());
+  } catch (e) { console.error(e); $('#loadT').textContent = 'This device could not open the room. ' + (e?.message || ''); window.ready = 1; }
+})();

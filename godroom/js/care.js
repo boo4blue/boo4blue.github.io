@@ -1,0 +1,20 @@
+// Fixing him: stitches, splints, blood, shots and potions.
+import { V, rnd } from './math.js';
+import { partName } from './vitals.js';
+const done = (g, t, p) => { g.say(t); if (p) for (let i = 0; i < 8; i++) g.fx.puff(p, V(rnd(-.3, .3), rnd(.2, .8), rnd(-.3, .3)), .06, 5, .6, '#80ffa0'); };
+export const CARE = {
+  stitch(g, C, h) { let n = 0; for (const w of C.wounds.list) if (['cut', 'gouge', 'stab', 'hole'].includes(w.kind) && w.seg === h.seg && w.a.distanceTo(h.rest) < .5 * C.sk.S && !w.sewn) { w.sewn = 1; w.treated = 1; w.bleed *= .02; w.art = 0; n++; } const s = C.rag.seg[h.seg]; if (s?.open && n) s.open = Math.max(0, s.open - 1); if (n) { C.vit.hurtPain(.08); g.sound.snip(h.point); C.wounds.repaint(); } done(g, n ? `Sewed up ${n === 1 ? 'a wound' : n + ' wounds'}` : 'Nothing to sew there', n && h.point); },
+  splint(g, C, h) { const b = C.vit.bones[h.seg]; if (!b?.s) return done(g, 'That bone is fine'); if (b.splint) return done(g, 'Already has a splint'); b.splint = 1; b.heal = Math.max(b.heal, .62); b.leak = 0; C.rag.firm(h.seg); C.vit.hurtPain(.25); g.sound.crack(h.point, 6); done(g, `Set his ${partName(h.seg)}`, h.point); },
+  blood(g, C, h) { const v = C.vit; v.blood = Math.min(v.max, v.blood + v.max * .18); done(g, `Blood: ${Math.round(v.ratio * 100)}%`, h.point); },
+  calm(g, C, h) { C.vit.pain = 0; C.vit.fear *= .3; C.vit.drug = Math.max(C.vit.drug || 0, .1); done(g, 'The pain is gone', h.point); },
+  adrenaline(g, C, h) { const v = C.vit; if (v.dead) return done(g, 'Too late for that'); v.stamina = 1; v.stun = 0; v.awake = 1; v.spasm = 0; C.states.clear(['sleep', 'slow', 'dizzy']); if (!v.beating && v.heart > .1 && Math.random() < .5) { v.beating = true; v.hr = 90; g.say('His heart is going again'); } v.hr = 170; done(g, 'Wide awake', h.point); },
+  antidote(g, C, h) { C.states.clear(['poison', 'sleep', 'laugh', 'cough', 'blind', 'itch', 'dizzy']); C.vit.drug = 0; done(g, 'His blood is clean', h.point); },
+  burns(g, C, h) { let n = 0; for (const w of C.wounds.list) if (w.kind === 'burn' && w.seg === h.seg && !w.treated) { w.treated = 1; w.depth *= .6; n++; } const s = C.rag.seg[h.seg]; if (s) s.char = (s.char || 0) * .5; C.states.acid[h.seg] = 0; C.vit.pain = Math.max(0, C.vit.pain - .2); if (n) C.wounds.repaint(); done(g, n ? 'The burn looks better' : 'No burn there', n && h.point); },
+  cool(g, C, h) { let n = 0; for (const w of C.wounds.list) if (w.kind === 'bruise' && w.seg === h.seg) { w.depth *= .5; n++; } if (h.seg === 'head') for (const e of 'LR') C.face.swell[e] *= .4; C.vit.pain = Math.max(0, C.vit.pain - .15); if (n) C.wounds.repaint(); done(g, n ? 'The swelling is going down' : 'No bruise there', n && h.point); },
+  defib(g, C, h) { const v = C.vit, p = h.point; g.sound.tone(p, .2, 400, 900, .3); g.fx.puff(p, V(0, 0, 0), .4, 5, .2, '#cfe8ff'); for (const n of ['chest', 'pelvis']) { const b = C.rag.seg[n]?.b; if (b) b.applyImpulse({ x: 0, y: 2.4 * b.mass(), z: 0 }, true); } g.sound.zap(p); if (v.dead) return done(g, 'He is gone'); if (v.beating) { v.hurtPain(.3); v.stopHeart('shock'); return done(g, 'His heart was fine. Now it is not'); } if (v.heart > .08 && Math.random() < .75) { v.beating = true; v.hr = 60; v.noAir = Math.min(v.noAir, 40); done(g, 'His heart is beating again', p); } else done(g, 'Nothing. Try again'); },
+  oxygen(g, C) { C.vit.air = 1; C.vit.noAir = Math.max(0, C.vit.noAir - 20); C.states.clear(['cough']); if (g.sound.gate('oxy', .5)) g.sound.hiss(null, .1, 1200, .6, .4, { attack: .1 }); },
+  warm(g, C, h) { for (const n in C.vit.cold) C.vit.cold[n] = Math.min(C.vit.cold[n], .05); C.vit.temp = Math.max(C.vit.temp, 36.5); C.vit.wet = 0; for (const n in C.vit.fire) C.vit.fire[n] *= .2; done(g, 'Warm and dry', h.point); },
+  energy(g, C, h) { C.vit.stamina = 1; done(g, 'Full of energy', h.point); },
+  potion(g, C, h) { g.el.heal(3); g.sound.good(); done(g, 'Much better', h.point); },
+  miracle(g, C, h) { if (C.vit.dead) { g.respawn(); return; } g.el.heal(40); C.vit.reset(); C.states.clear(); C.wounds.repaint(); g.sound.good(); done(g, 'Good as new', h.point); },
+};
