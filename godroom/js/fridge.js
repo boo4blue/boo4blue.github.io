@@ -84,7 +84,7 @@ export class Fridge {
   store(f, o, who = 'He') {
     const g = this.g, L = this.inside(f), frz = this.frozen(o.name), cap = frz ? K.cols : K.cols * K.rows.length;
     if (L.filter(r => this.frozen(r.name) === frz).length >= cap) { g.say(`The ${frz ? 'freezer' : 'fridge'} is full`); return false; }
-    L.push({ name: o.name, left: o.left, cooked: o.cooked, t: g.time, meal: o.meal, parts: o.meal ? o.parts.map(({ t, s, p, r, m, c, geo, pts }) => ({ t, s, p, r, m, c, geo, pts })) : null, poison: o.poison }); g.objects.remove(o); this.rig(f).dirty = 1;
+    L.push({ name: o.name, left: o.left, cooked: o.cooked, t: g.time, meal: o.meal, parts: o.meal ? o.parts.map(q => ({ ...q })) : null /* keep every shape field (a lathe plate needs prof, a torus tor) */, poison: o.poison }); g.objects.remove(o); this.rig(f).dirty = 1;
     g.sound.thud(this.front(f, .4).setY(.8), .5, .1); g.say(`${who} put the ${o.name.toLowerCase()} in the ${frz ? 'freezer' : 'fridge'} (${L.length} inside)`); return true;
   }
   // which one fits how he feels: food when hungry, drink when thirsty, both when both. Cooked and fullest first
