@@ -17,7 +17,7 @@ export class Carry {
   food(o) { return !!this.g.needs.menu(o); }
   // how much he wants this thing right now
   worth(o, p, brave) {
-    const g = this.g, q = this.pos(o), d = q.distanceTo(p), kg = this.kilos(o); if (d > K.look || o.stuck || o === g.grab.obj || o.held || o.skip > g.time || q.y > p.y + .9 || q.y < p.y - 1.6 || o.fire > 0 || o.run && o.whole || g.pit?.danger(q.x, q.z)) return 0; if (o.small && kg < .02 || this.m.known(o.name) > .35 && o.def?.does || g.weapons.bombs.some(b => b.o === o) || g.shots.mines.some(m => m.o === o)) return 0; const c = this.cap; if (!c.ok || kg > Math.max(c.one, c.two) * (g.time - o.born < K.fresh ? 6 : 1.05)) return 0; let w = 0; const v = g.C.vit, age = g.time - o.born;
+    const g = this.g, q = this.pos(o), d = q.distanceTo(p), kg = this.kilos(o); if (d > K.look || o.owner || o.stuck || o === g.grab.obj || o.held || o.skip > g.time || q.y > p.y + .9 || q.y < p.y - 1.6 || o.fire > 0 || o.run && o.whole || g.pit?.danger(q.x, q.z)) return 0; if (o.small && kg < .02 || this.m.known(o.name) > .35 && o.def?.does || g.weapons.bombs.some(b => b.o === o) || g.shots.mines.some(m => m.o === o)) return 0; const c = this.cap; if (!c.ok || kg > Math.max(c.one, c.two) * (g.time - o.born < K.fresh ? 6 : 1.05)) return 0; let w = 0; const v = g.C.vit, age = g.time - o.born;
     if (age < K.fresh && !o.small) w += 1.2; if (brave > .2) w += brave * (1 + Math.min(1.5, kg / 3) + (o.sharp?.length ? .6 : 0)); const hungry = g.needs.want(o); if (hungry) w += .6 + hungry * 2.2; else if (g.time > (this.boredT || 0) && !o.small) w += .35; return w * (1.2 - d / K.look);
   }
   find(p, brave, min) { let b = null, k = min; for (const o of this.g.objects.list) { const w = this.worth(o, p, brave); if (w > k) { k = w; b = o; } } return b; }
@@ -26,7 +26,7 @@ export class Carry {
     const g = this.g, m = this.m, t = g.time; if (!live.items) { if (this.o) this.drop(); return null; } const v = g.C.vit;
     if (this.o) {
       if (this.act === 'throw') { m.facing = this.aimAt.clone(); this.t += dt; if (this.t > .42 && !this.did) { this.did = 1; this.fling(this.aimAt); } if (this.t > .75) { this.act = ''; this.nextT = t + 1.4; } return { act: 'throw' }; }
-      if (this.act === 'eat') { const o = this.o; if (!g.needs.want(o) || !g.C.rag.seg.head?.on) { this.act = ''; this.boredT = t + rnd(14, 34); this.drop(1); return null; } this.t += dt; if (this.t > this.next) { this.next += NEEDS.bite; if (g.needs.bite(o)) { this.let(); g.needs.finish(o); this.reset(); return null; } } return { act: 'eat' }; }
+      if (this.act === 'eat') { const o = this.o; if (!g.needs.want(o, 1) || !g.C.rag.seg.head?.on) { this.act = ''; this.boredT = t + rnd(14, 34); this.drop(1); return null; } this.t += dt; if (this.t > this.next) { this.next += NEEDS.bite; if (g.needs.bite(o)) { this.let(); g.needs.finish(o); this.reset(); return null; } } return { act: 'eat' }; }
       if (brave > .2 && t > (this.nextT || 0)) { this.act = 'throw'; this.t = 0; this.did = 0; this.aimAt = g.env.camera.position.clone(); return { act: 'throw' }; }
       if (g.needs.want(this.o) && !hot && g.C.rag.seg.head?.on) { this.act = 'eat'; this.t = 0; this.next = NEEDS.bite; return { act: 'eat' }; } if (t > this.until && !hot) { this.boredT = t + rnd(14, 34); this.drop(1); } return null;
     }

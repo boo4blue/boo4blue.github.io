@@ -2,7 +2,9 @@
 import { live } from './settings.js';
 import * as THREE from 'three';
 import { V, cl, mix, rnd, hash, v3, q4, axisQ, quat } from './math.js';
-import { MATERIAL, STAB, LIMITS } from './tuning.js';
+import { MATERIAL, STAB, LIMITS, FURN, USE, MENU as MENUS } from './tuning.js';
+
+const SEATS = { ...USE.seats, Table: 1, Desk: 1, 'Coffee table': 1, Dresser: 1, Bookshelf: 1, Wardrobe: 1, Kitchen: 1, Fridge: 1 };
 import { FILTER } from './ragdoll.js';
 import { CATALOG } from './catalog.js';
 import { surface, ROOM } from './world.js';
@@ -53,11 +55,13 @@ export class Objects {
   collider(p) { const C = this.g.R.ColliderDesc; if (p.pts) return C.convexHull(p.pts) || C.ball(.02); if (p.t === 'box') return C.cuboid(p.s[0] / 2, p.s[1] / 2, p.s[2] / 2); if (p.t === 'cyl') return p.s[0] === p.s[2] ? C.cylinder(p.s[1] / 2, p.s[0]) : C.cylinder(p.s[1] / 2, (p.s[0] + p.s[2]) / 2); if (p.t === 'ball') return C.ball(p.s[0]); return C.convexHull((p.geo || this.geo(p)).attributes.position.array) || C.ball(.03); }
   volume(p) { if (p.vol) return p.vol; const s = p.s; return p.t === 'box' ? s[0] * s[1] * s[2] : p.t === 'cyl' ? 3.14 * ((s[0] + s[2]) / 2) ** 2 * s[1] : p.t === 'ball' ? 4.19 * s[0] ** 3 : p.t === 'ext' || p.t === 'lat' ? .6 * s[0] * s[1] * s[2] : p.t === 'tor' ? 19.7 * p.tor[0] * p.tor[1] ** 2 : 3 * s[0] * s[1] * s[2]; }
   make(name, parts, pos, q, { v, w, sharp = [], small, def, kg } = {}) {
-    const R = this.g.R, W = this.g.world, o = { name, def, whole: !!def, id: ++this.n, parts: [], sharp, small, born: this.g.time, group: new THREE.Group() }; if (!small && this.list.filter(x => !x.small).length >= live.things) this.remove(this.list.find(x => !x.small)); if (small && this.list.filter(x => x.small).length >= live.shards) this.remove(this.list.find(x => x.small && !x.stuck));
+    const R = this.g.R, W = this.g.world, o = { name, def, whole: !!def, id: ++this.n, parts: [], sharp, small, born: this.g.time, group: new THREE.Group() }; if (!small && this.list.filter(x => !x.small).length >= live.things) this.remove(this.oldest()); if (small && this.list.filter(x => x.small).length >= live.shards) this.remove(this.list.find(x => x.small && !x.stuck));
     o.body = W.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(pos.x, pos.y, pos.z).setRotation(q || { x: 0, y: 0, z: 0, w: 1 }).setLinearDamping(.05).setAngularDamping(.35).setCcdEnabled(true)); const raw = p => Math.max(.004, this.volume(p) * MATERIAL[p.m].density), sum = kg ? parts.reduce((a, p) => a + raw(p), 0) : 0;
     for (const d of parts) { const p = { ...d }; if (p.t === 'rock') p.geo = rock(p.s, this.n); const m = new THREE.Mesh(this.geo(p), p.mat || matOf(p.m, p.c)); m.position.set(...(p.p || [0, 0, 0])); if (p.r) m.rotation.set(...p.r); m.castShadow = p.m !== 'glass' && p.m !== 'glow'; m.receiveShadow = true; o.group.add(m); const M = MATERIAL[p.m], c = this.collider(p); c.setTranslation(...(p.p || [0, 0, 0])); c.setRotation(m.quaternion); c.setMass((p.mass = p.mass ?? (kg ? raw(p) / sum * kg : raw(p))) * live.weight).setFriction(M.friction).setRestitution(Math.min(1.3, M.bounce * live.bounce)).setCollisionGroups(small ? FILTER.shard : FILTER.object).setActiveEvents(R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(small ? 14 : 45); p.col = W.createCollider(c, o.body); p.mesh = m; p.hp = 1; p.col.piece = p; p.col.thing = o; m.userData.piece = p; m.userData.thing = o; o.parts.push(p); }
     if (v) o.body.setLinvel(v, true); if (w) o.body.setAngvel(w, true); o.pv = V(); o.pw = V(); this.g.env.scene.add(o.group); this.list.push(o); this.sync(o); return o;
   }
+  // the thing to clear away when the room is full: light loose things first (empties, then food, then the rest), never furniture, a stocked fridge or what is in a hand
+  oldest() { const g = this.g, L = this.list.filter(x => !x.small && !x.held && x !== g.grab.obj), keep = x => x.owner || x.inside?.length || x.pan || x.body.mass() >= FURN.keepKg; return L.find(x => x.empty) || L.find(x => !keep(x) && MENUS[x.name]) || L.find(x => !keep(x)) || L[0] || this.list.find(x => !x.small); }
   // just the look of something, with nothing solid behind it
   dress(parts) { const G = new THREE.Group(); for (const p of parts) { const m = new THREE.Mesh(this.geo(p), p.mat || matOf(p.m, p.c)); m.position.set(...p.p); if (p.r) m.rotation.set(...p.r); m.castShadow = true; G.add(m); } return G; }
   spawn(name, pos, yaw = rnd(6.28)) { return this.make(name, THINGS[name].parts, pos, axisQ(V(0, 1, 0), yaw), { def: THINGS[name], kg: THINGS[name].kg }); }
@@ -66,7 +70,9 @@ export class Objects {
   sync(o) { o.group.position.copy(o.body.translation()); o.group.quaternion.copy(o.body.rotation()); }
   velAt(o, p) { const v = o.body.linvel(), w = o.body.angvel(), c = o.body.worldCom(); return V(w.x, w.y, w.z).cross(V(p.x - c.x, p.y - c.y, p.z - c.z)).add(v3(v)); }
   // one piece takes a hit. J in newton-seconds
-  hit(o, p, J, at) { if (this.g.time - o.born < .15 && o.small || !p || p.dead) return; if (o.whole && o.def.does) this.g.react?.hit(o, p, J, at); const M = MATERIAL[p.m], k = cl((this.volume(p) / .0012) ** .35, .5, 2.2), lim = M.breaks * k * live.tough * Math.max(1, (o.body.mass() / 14) ** .75); if (J < lim * .35) return; p.hp -= J / lim; if (p.hp <= 0) (this.todo ??= []).push([o, p, at.clone()]); else if (p.m === 'wood') { this.g.fx.splinters(at, 3, p.c); this.g.sound.wood(at, .4); } }
+  hit(o, p, J, at, vn = 9, body = false) { if (this.g.time - o.born < .15 && o.small || !p || p.dead) return; if (o.whole && o.def.does) this.g.react?.hit(o, p, J, at); const M = MATERIAL[p.m], k = cl((this.volume(p) / .0012) ** .35, .5, 2.2), lim = M.breaks * k * live.tough * Math.max(1, (o.body.mass() / 14) ** .75) * (body && SEATS[o.name] ? FURN.built : 1); if (J < lim * .35) return;
+    // resting weight (him on a sofa, a box on a table) does not wear things down; only real impacts do. A crushing force over the limit still breaks it
+    if (vn < (body ? FURN.body : FURN.wear) && J < lim) return; p.hp -= J / lim; if (p.hp <= 0) (this.todo ??= []).push([o, p, at.clone()]); else if (p.m === 'wood') { this.g.fx.splinters(at, 3, p.c); this.g.sound.wood(at, .4); } }
   flush() { const t = this.todo; this.todo = null; if (t) for (const [o, p, at] of t) if (!p.dead && this.list.includes(o)) this.break(o, p, at); }
   break(o, p, at) {
     p.dead = 1; const q = q4(o.body.rotation()), P = v3(o.body.translation()), lv = v3(o.body.linvel()), av = v3(o.body.angvel()); if (o.stuck) this.unstick(o, true); if (o.whole && o.def.does && this.g.react.fire('break', o, at) === 'gone') return; o.whole = false;

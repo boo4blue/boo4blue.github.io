@@ -295,8 +295,9 @@ export const WILD = {
 export const NAIL = { max: 24, perPart: 3, reach: .38, under: .22, holds: 3, drive: .2, pull: .3, pullTime: .35, need: .62, spread: .12, fear: .15, work: .3, effort: .75, spent: .2, again: .7, tug: .35, ripPain: .25 };
 
 // Eating and drinking (needs.js). hungry/thirsty: seconds from full to empty. full: above this he does not want any.
+// counts: a thing must fill at least this much of a bar to be worth eating for it. peckish: below this he starts eating or drinking by himself (then keeps going until full). starving: below this he even eats food that went bad.
 // low: when he says so. bite: seconds between mouthfuls. feed: how close to his mouth you have to hold it (m).
-export const NEEDS = { start: .6, hungry: 480, thirsty: 330, full: .85, low: .3, bite: 1.0, feed: .34 };
+export const NEEDS = { start: .6, hungry: 480, thirsty: 330, full: .92, peckish: .55, starving: .15, counts: .1, low: .3, bite: 1.0, feed: .34 };
 // n: mouthfuls. food/water: how much of the bar the whole thing fills. calm: takes away pain and fear. sick: it hurts. keep: the empty stays.
 const eat = (n, food, water = 0, o) => ({ n, food, water, ...o }), sip = (n, water, c, o) => ({ n, water, c, drink: 1, ...o });
 export const MENU = {
@@ -325,14 +326,54 @@ export const STUCK = { apart: .10, wait: .45, tries: 2, forget: 4, slip: .8, cle
 // Muscle strain and tears. hard: effort (share of everything he has) above which strain builds. build: strain per second per unit over it. ease: strain lost per second. heal: seconds a tear lasts. weak: strength left while torn. pain: pain from a tear.
 export const STRAIN = { hard: .85, build: .5, ease: .05, heal: 150, weak: .45, pain: .35 };
 
-// Sitting and lying. seats: h = seat height, front = where he walks to, lie = long enough to lie on. sitAt / lieAt: [part, x, height above seat, z, pull share]
+// Sitting and lying. lockKg: seats lighter than this are held fully still while he is on them. pin: damping on a seat while he is on it (his weight holds it still). seats: h = seat height, front = where he walks to, lie = long enough to lie on. sitAt / lieAt: [part, x, height above seat, z, pull share]
 export const USE = {
   seats: { Chair: { side: 0.8, h: .47, front: .5 }, Armchair: { side: 0.9, h: .52, front: .65 }, Sofa: { side: 1.4, h: .515, front: .7 }, Stool: { side: 0.7, h: .64, front: .45 }, Bench: { side: 1.2, h: .48, front: .5 }, 'Office chair': { side: 0.85, h: .5, front: .6 }, 'Rocking chair': { side: 0.85, h: .44, front: .65 }, Bed: { side: 1.05, h: .54, front: 1.25, lie: true } },
   sitAt: [['pelvis', 0, .13, .04, .4], ['chest', 0, .43, -.04, .35]],
   lieAt: [['pelvis', 0, .12, .08, .35], ['chest', 0, .13, -.28, .35], ['head', 0, .17, -.62, .08]],
   urgent: ['avoid', 'spar', 'dodge', 'hide', 'throw', 'burn', 'flee'], first: 5, again: 25, sees: 9, whim: .03, tired: .4, spent: .18, hurt: .35, fear: .45, jolt: .12,
-  sitFor: [12, 20], lieFor: [22, 35], near: .5, drop: .8, giveUp: 12, moved: .3, settle: 1, pad: .12, pull: 60, damp: 12,
+  sitFor: [12, 20], lieFor: [22, 35], near: .5, drop: .8, giveUp: 12, moved: .3, settle: 1, pad: .12, pull: 60, damp: 12, pin: 25, lockKg: 40,
 };
 
 // Jobs with things. sees: how far he notices them. near/reach: close enough to use. giveUp: seconds of walking. hungry: food bar below this sends him to the kitchen. cooked: how much more a cooked thing fills.
-export const CHORE = { sees: 9, near: .6, reach: 1.1, giveUp: 12, hungry: .6, open: 1.2, cook: 3, hold: .9, stock: 6, keepFor: 20, cooked: 1.5, foods: ['Apple', 'Burger', 'Banana', 'Bread', 'Turkey leg'] };
+export const CHORE = { sees: 9, near: .6, reach: 1.1, giveUp: 12, hungry: .55, open: 1.2, cook: 3, hold: .9, stock: 6, keepFor: 20, cooked: 1.5, cookable: ['Burger', 'Turkey leg', 'Raw fish', 'Egg', 'Pizza', 'Bread'], foods: ['Apple', 'Burger', 'Banana', 'Bread', 'Turkey leg'] };
+
+// The fridge (fridge.js). start: what a new one holds. freezer: things that go in the top. rows/cols/gap/fit: shelf heights (m), slots and size of the little models.
+// hinge: [x, z] the doors turn on. swing: open angle (rad). speed: rad/s. shutAfter: seconds before it closes. hungry/thirsty: bars below which he picks that kind.
+// spoil: seconds food can sit out before it goes bad. keeps: things that never go bad. coldFor: seconds a thing stays cold. coldDrink: extra a cold drink quenches.
+// yours: seconds you hold food at the door to put it in. reach: how close (m). light: colour inside. rot: colour of bad food. sees: how far away he still uses it (m).
+export const FRIDGE = { start: ['Apple', 'Cheese', 'Milk carton', 'Soda can', 'Burger', 'Glass of water', 'Ice cream'], freezer: ['Ice cream'],
+  rows: [.08, .44, .80], cols: 4, gap: .145, fit: .15, hinge: [.34, .35], swing: 1.85, speed: 4.5, shutAfter: .9, hungry: .55, thirsty: .55,
+  spoil: 420, keeps: ['Candy cane', 'Lollipop', 'Coconut', 'Pumpkin'], coldFor: 120, coldDrink: .35, yours: .8, reach: .5, light: '#f2f8ff', rot: '#5a6b2e', sees: 22, open: 1.0, tidy: 3 };
+
+// Furniture holding him (objects.js). wear: impact speed (m/s) below which contacts never wear a thing down. body: the same for his body (sitting, lying, climbing on).
+// built: seats, beds and tables are built to hold a person, so his body needs this many times more force to break them. Big drops and throws still break them.
+// keepKg: when the room is full, things this heavy (furniture, stove, fridge) are never the ones cleared away.
+// What he claims as his (claims.js). kinds: things that count as the same kind. sees: how far (m) he looks for one.
+export const CLAIM = { sees: 22, kinds: { Fridge: 'fridge', Stove: 'stove', Microwave: 'microwave', Bed: 'bed', Chair: 'seat', Armchair: 'seat', Sofa: 'seat', Stool: 'seat', Bench: 'seat', 'Office chair': 'seat', 'Rocking chair': 'seat' } };
+// X-ray views (inner.js, rescueui.js). ghost: skin see-through in the organs view. pulse: how fast damage flashes. glow: how bright. sick: organ health below this counts as damaged.
+export const XRAY = { ghost: .12, pulse: 5, glow: 1.4, sick: .7, views: [['skin', 'Skin'], ['muscle', 'Muscles'], ['bone', 'Bones'], ['organ', 'Organs'], ['damage', 'Damage']] };
+export const FURN = { wear: 1.0, body: 2.6, built: 2.5, keepKg: 20 };
+
+// Cooking on the stove (cook.js). time: seconds to cook. add: seconds per thing he puts in the pan. you: seconds you hold a thing over the stove to put it in.
+// start: seconds after your last thing before it starts. burn: seconds a finished pan can sit with nobody near before it burns. max: things in one pan.
+// boost: how much more filling cooked food is. near: how close (m) he must be to serve it. recipes: ingredients (any order) -> dish name, colour, extra (calm, say).
+const r = (name, c, o = {}) => ({ name, c, ...o });
+export const COOK = { time: 7, add: .45, you: .8, start: 2.5, burn: 25, max: 4, boost: 1.25, near: 2.2,
+  recipes: {
+    'Egg': r('Fried egg', '#f6e27a'), 'Bread': r('Toast', '#c8894a'), 'Burger': r('Cooked burger', '#6b3a22'), 'Turkey leg': r('Roast turkey leg', '#9a5a2a'),
+    'Raw fish': r('Grilled fish', '#d8a070'), 'Pizza': r('Hot pizza', '#e0a040'), 'Milk carton': r('Hot milk', '#f4f0e4', { calm: .15 }), 'Cheese': r('Melted cheese', '#f2c94c'),
+    'Apple': r('Baked apple', '#b0442a'), 'Banana': r('Fried banana', '#e8c25a'), 'Carrot': r('Roast carrots', '#e07a2a'), 'Cabbage': r('Fried cabbage', '#8fbf5a'),
+    'Pumpkin': r('Roast pumpkin', '#e08a2a'), 'Pineapple': r('Grilled pineapple', '#f2c84a'), 'Orange': r('Orange glaze', '#f29a2a'), 'Coconut': r('Toasted coconut', '#e8dcc0'),
+    'Bread+Cheese': r('Grilled cheese', '#e8b04a'), 'Bread+Egg': r('French toast', '#d89a4a'), 'Egg+Milk carton': r('Scrambled eggs', '#f2dc7a'), 'Cheese+Egg': r('Cheese omelette', '#f2cf5a'),
+    'Cheese+Egg+Milk carton': r('Fluffy omelette', '#f4d870'), 'Bread+Egg+Milk carton': r('Golden French toast', '#e0a050'), 'Bread+Burger': r('Hamburger', '#a0602a'), 'Bread+Burger+Cheese': r('Cheeseburger', '#c08030'),
+    'Bread+Burger+Cabbage+Cheese': r('Deluxe cheeseburger', '#b0782e', { say: 'He made a deluxe cheeseburger' }), 'Burger+Pineapple': r('Hawaiian burger', '#c89040'), 'Cheese+Pizza': r('Extra cheese pizza', '#eab040'), 'Pineapple+Pizza': r('Hawaiian pizza', '#e8b048'),
+    'Cabbage+Carrot': r('Vegetable stir-fry', '#7aa84a'), 'Cabbage+Carrot+Glass of water': r('Vegetable soup', '#b08a4a', { calm: .1 }), 'Carrot+Glass of water': r('Carrot soup', '#e0802a'), 'Glass of water+Pumpkin': r('Pumpkin soup', '#e8902a', { calm: .15 }),
+    'Milk carton+Pumpkin': r('Creamy pumpkin soup', '#eea040', { calm: .2 }), 'Lemon+Raw fish': r('Lemon fish', '#e8c070'), 'Cabbage+Carrot+Raw fish': r('Fish stew', '#b88a50', { calm: .1 }), 'Coconut+Raw fish': r('Coconut fish curry', '#e0b060', { calm: .15 }),
+    'Carrot+Turkey leg': r('Turkey and carrots', '#a86a30'), 'Cabbage+Carrot+Turkey leg': r('Turkey dinner', '#a06a30', { calm: .25, say: 'He cooked a whole turkey dinner' }), 'Lemon+Turkey leg': r('Lemon turkey', '#b88a3a'), 'Turkey leg+Wine bottle': r('Wine-braised turkey', '#7a3030', { calm: .3 }),
+    'Apple+Bread': r('Apple pie', '#c88a4a', { calm: .2 }), 'Banana+Bread': r('Banana bread', '#b07a3a', { calm: .15 }), 'Banana+Milk carton': r('Banana pudding', '#f0dc9a', { calm: .2 }), 'Apple+Banana+Orange': r('Warm fruit salad', '#e8a050'),
+    'Apple+Banana+Orange+Pineapple': r('Tropical fruit bake', '#f0b850', { say: 'He baked a tropical fruit bake' }), 'Candy cane+Milk carton': r('Peppermint hot milk', '#f4e4e4', { calm: .3 }), 'Ice cream+Milk carton': r('Milkshake', '#f4e0ea', { calm: .2 }), 'Cake+Ice cream': r('Cake a la mode', '#f0c8b0', { calm: .3 }),
+    'Donut+Ice cream': r('Donut sundae', '#e8b0a0', { calm: .25 }), 'Banana+Ice cream': r('Banana split', '#f2e0a0', { calm: .25 }), 'Cheese+Egg+Pizza': r('Breakfast pizza', '#ecb84a'), 'Bread+Cheese+Turkey leg': r('Turkey melt', '#c89040'),
+    'Egg+Raw fish': r('Fish omelette', '#e8cf80'), 'Cabbage+Egg': r('Cabbage pancake', '#c0c060'), 'Carrot+Egg': r('Carrot fritters', '#e8a050'), 'Bread+Pumpkin': r('Pumpkin bread', '#d88a3a', { calm: .1 }),
+    'Orange+Turkey leg': r('Orange-glazed turkey', '#c8782a'), 'Burger+Egg': r('Egg burger', '#b8803a'), 'Bread+Cheese+Egg': r('Breakfast sandwich', '#d8a050'), 'Cheese+Raw fish': r('Fish gratin', '#e8c068'),
+  } };

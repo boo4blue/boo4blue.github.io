@@ -7,6 +7,7 @@ export class Use {
   constructor(g) { this.g = g; this.o = null; this.wait = K.first; this.held = false; this.acts = false; this.face = null; }
   at(x, y, z) { return V(x, y, z).applyQuaternion(q4(this.o.body.rotation())).add(v3(this.o.body.translation())); }
   nearest(p, max, lie) {
+    const ok = o => { const s = K.seats[o.name]; return s && (!lie || s.lie) && V(0, 1, 0).applyQuaternion(q4(o.body.rotation())).y > .9; }, mine = this.g.claims?.list(lie ? 'bed' : 'seat').find(o => ok(o) && this.g.claims.far(o, p) < max * 2); if (mine) return mine;
     let best = null;
     for (const o of this.g.objects.list) {
       const s = K.seats[o.name]; if (!s || lie && !s.lie || V(0, 1, 0).applyQuaternion(q4(o.body.rotation())).y < .9) continue;
@@ -15,11 +16,13 @@ export class Use {
     return best;
   }
   start(o, st, lie) {
-    const s = K.seats[o.name], v = this.g.C.vit; this.o = o; this.s = s; this.st = st; this.lie = !!(lie && s.lie); this.t = 0; this.pain = v.pain;
+    const s = K.seats[o.name], v = this.g.C.vit; this.o = o; this.g.claims?.claim(o, !K.seats[o.name] || st === 'on'); this.s = s; this.st = st; this.lie = !!(lie && s.lie); this.t = 0; this.pain = v.pain;
     this.from = v3(o.body.translation()); this.len = rnd(...(this.lie ? K.lieFor : K.sitFor));
     const f = V(0, 0, 1).applyQuaternion(q4(o.body.rotation())); this.face = f.setY(0).normalize();
   }
-  stop() { this.o = null; this.acts = false; this.wait = K.again; }
+  // his weight pins a seat to the floor: it stops sliding and rocking while he uses it
+  hold(o, on) { if (!o?.body || o.gone) return; o.body.setLinearDamping(on ? K.pin : .05); o.body.setAngularDamping(on ? K.pin : .35); if (o.body.mass() < K.lockKg) { o.body.lockTranslations(!!on, true); o.body.lockRotations(!!on, true); } }
+  stop() { this.hold(this.o, 0); this.o = null; this.acts = false; this.wait = K.again; }
   decide(dt, p, b, free, other) {
     const g = this.g, v = g.C.vit, held = !!g.grab?.isHim;
     // you let go of him over a seat or bed
@@ -34,14 +37,14 @@ export class Use {
     }
     const o = this.o;
     if (other && K.urgent.includes(other.act) || held || v.dead || b.mode === 'limp' || v.burning > .15 || v.fear > K.fear || v.pain > this.pain + K.jolt || !g.objects.list.includes(o)
-      || this.st === 'on' && v3(o.body.translation()).distanceTo(this.from) > K.moved || V(0, 1, 0).applyQuaternion(q4(o.body.rotation())).y < .85) { console.error('STOP '+JSON.stringify({u:other?.act,held,dead:!!v.dead,mode:b.mode,fear:v.fear,pain:v.pain,p0:this.pain,moved:v3(o.body.translation()).distanceTo(this.from),up:V(0,1,0).applyQuaternion(q4(o.body.rotation())).y,st:this.st})); this.stop(); return null; }
+      || this.st === 'on' && v3(o.body.translation()).distanceTo(this.from) > K.moved || V(0, 1, 0).applyQuaternion(q4(o.body.rotation())).y < .85) { this.why = other && K.urgent.includes(other.act) ? 'urgent ' + other.act : held ? 'held' : v.dead ? 'dead' : !g.objects.list.includes(o) ? 'gone' : v.pain > this.pain + K.jolt ? 'pain' : v.fear > K.fear ? 'fear' : this.st === 'on' && v3(o.body.translation()).distanceTo(this.from) > K.moved ? 'moved' : 'tipped'; this.stop(); return null; }
     this.t += dt;
     if (this.st === 'go') {
       // behind or beside it: go round the side first
       const l = p.clone().sub(v3(o.body.translation())).applyQuaternion(q4(o.body.rotation()).invert()), round = l.z < this.s.front - .25 && Math.abs(l.x) < this.s.side + .2;
       const goal = (round || l.z < 0 ? this.at((l.x < 0 ? -1 : 1) * this.s.side, 0, this.s.front) : this.at(0, 0, this.s.front)).setY(p.y);
       const to = this.at(0, 0, this.s.front);
-      if (Math.hypot(to.x - p.x, to.z - p.z) < K.near) { this.st = 'on'; this.t = 0; this.from = v3(o.body.translation()); }
+      if (Math.hypot(to.x - p.x, to.z - p.z) < K.near) { this.st = 'on'; this.t = 0; this.from = v3(o.body.translation()); this.hold(o, 1); }
       else if (this.t > K.giveUp) { this.stop(); return null; }
       else return { act: 'fetch', goal, near: .05 };
     }

@@ -1,21 +1,24 @@
 // The screen around the table: heart monitor, what is wrong, the row of tools, and the card when you saved him.
 import { TOOLS, Rescue, hope, danger } from './rescue.js';
 import { RESCUE as T } from './tuning.js';
-import { VITAL } from './tuning.js';
+import { VITAL, XRAY } from './tuning.js';
 import { BodyMenu } from './bodymenu.js';
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.textContent = h; return e; }, clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, cap = s => s[0].toUpperCase() + s.slice(1);
 export class RescueUI {
   constructor(ui, app) {
     this.ui = ui; this.app = app; const g = this.g = ui.g, R = $('#rtools'); for (const k in TOOLS) { const b = el('button', '', TOOLS[k].name); b.dataset.tool = k; b.onclick = () => { const r = g.rescue; if (!r) return; g.sound.ui(); r.pick(k); this.tools(); }; R.append(b); }
     $('#help').onclick = () => this.go(); $('#trysave').onclick = () => { $('#death').hidden = true; this.go(); }; $('#sback').onclick = () => this.leave(); $('#skeep').onclick = () => { $('#saved').hidden = true; }; $('#rleave').onclick = () => this.leave();
+    // X-ray views over the table: see through him to the muscles, bones, organs or what is damaged
+    const V = el('div', ''); V.id = 'rview'; for (const [k, n] of XRAY.views) { const b = el('button', '', n); b.dataset.view = k; b.onclick = () => { g.sound.ui(); g.see(k); this.views(); this.ui.layerUI(); }; V.append(b); } $('#rbar').prepend(V);
     this.body = new BodyMenu(g, app); const op = el('button', 'flat', 'Operating table'); op.onclick = () => { ui.menu(false); this.go(); }; $('#more').prepend(op);
     g.onRespawn = () => { if (g.rescue) this.leave(1); };
   }
   // off to the table. he keeps every wound he has
   go() { const g = this.g, no = hope(g); if (no) return this.ui.say(no); if (g.rescue) { const d = g.C.vit.dead; if (d) { g.rescue.end(); g.rescue = new Rescue(g, g.rescue.from); g.rescue.start(); this.begin(); } return; } clearTimeout(this.ui.repT); if (g.replay.on) this.ui.stopWatch?.(); const from = g.env.at, F = $('#zflash'); this.ui.drawer(null); F.classList.add('on'); const f = () => { g.weapons.choose('Hand'); this.ui.weaponUI(); g.go('table', 1); g.rescue = new Rescue(g, from); g.rescue.start(); if (!g.rescue.need0) g.rescue.done = 1; this.begin(); setTimeout(() => F.classList.remove('on'), 60); }; if (window.noLoop) f(); else setTimeout(f, 240); }
-  begin() { const g = this.g; document.body.classList.add('table'); document.body.classList.remove('pit', 'gym'); $('#saved').hidden = true; g.rescue.onSaved = (t, n, r) => { $('#stime').textContent = clock(t); $('#sfix').textContent = n; $('#sall').textContent = r.n; $('#sbest').textContent = clock(r.best); $('#sgrade').textContent = t < 60 ? 'A' : t < 110 ? 'B' : t < 180 ? 'C' : 'D'; $('#saved').hidden = false; g.orb.say('saved', 1); }; this.tools(); this.X = 0; const c = $('#ecg').getContext('2d'); c.clearRect(0, 0, 600, 120); g.orb.say('table', 1); this.tick(); }
+  begin() { const g = this.g; document.body.classList.add('table'); setTimeout(() => this.views(), 50); document.body.classList.remove('pit', 'gym'); $('#saved').hidden = true; g.rescue.onSaved = (t, n, r) => { $('#stime').textContent = clock(t); $('#sfix').textContent = n; $('#sall').textContent = r.n; $('#sbest').textContent = clock(r.best); $('#sgrade').textContent = t < 60 ? 'A' : t < 110 ? 'B' : t < 180 ? 'C' : 'D'; $('#saved').hidden = false; g.orb.say('saved', 1); }; this.tools(); this.X = 0; const c = $('#ecg').getContext('2d'); c.clearRect(0, 0, 600, 120); g.orb.say('table', 1); this.tick(); }
   // back to where he came from. quiet: he was brought back whole, nobody walks off a table
-  leave(quiet) { const g = this.g, r = g.rescue; if (!r) return; const to = r.from; r.end(); g.rescue = null; document.body.classList.remove('table'); $('#saved').hidden = true; g.go(to, 1); this.app.place(to); if (!quiet && g.C) g.stand(); }
+  views() { const g = this.g, C = g.C, bad = C ? Object.values(C.bones || {}).some(b => b?.broke) || (C.inner?.group || []).some(m => m.userData.broke) : false; for (const b of document.querySelectorAll('#rview button')) { b.setAttribute('aria-pressed', b.dataset.view === g.layer); b.classList.toggle('alert', b.dataset.view === 'damage' && bad); } }
+  leave(quiet) { const g = this.g, r = g.rescue; if (!r) return; if (g.layer !== 'skin') { g.see('skin'); this.ui.layerUI(); } const to = r.from; r.end(); g.rescue = null; document.body.classList.remove('table'); $('#saved').hidden = true; g.go(to, 1); this.app.place(to); if (!quiet && g.C) g.stand(); }
   tools() { const r = this.g.rescue; if (!r) return; const want = new Set((r.L || r.issues()).map(x => x.tool)); for (const b of document.querySelectorAll('[data-tool]')) { const k = b.dataset.tool; b.setAttribute('aria-pressed', r.tool === k); b.classList.toggle('need', want.has(k)); b.style.order = r.tool === k ? -1 : want.has(k) ? 0 : 1; } $('#rtools').scrollLeft = 0; $('#rtip').textContent = r.tool ? TOOLS[r.tool].tip : 'Pick a tool. Gold ones are needed right now'; }
   // numbers and lists, four times a second
   tick() {
